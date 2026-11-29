@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cancellationBucket } from "@/lib/admin-lists.functions";
+import { cancellationBucket, cancellationViewStatuses } from "@/lib/admin-lists.functions";
 
 describe("cancellation request queues", () => {
+  it("approved unpaid cancellations belong only to Closed, never Approved", () => {
+    expect(cancellationBucket({ status: "approved", refund_tier: "unpaid" })).toBe("closed");
+    expect(cancellationViewStatuses("unpaid", "approved")).toEqual([]);
+    expect(cancellationViewStatuses("unpaid", "closed")).toContain("approved");
+    expect(cancellationViewStatuses("paid", "approved")).toEqual(["approved"]);
+  });
   it("fully refunded paid requests leave the cancellation queue for Refunds", () => {
     expect(cancellationBucket({ status: "refunded", refund_tier: "full" })).toBe("refunds");
   });

@@ -44,7 +44,8 @@ export async function loadCustomers(db: Db): Promise<MyCustomer[]> {
 
 export async function loadCoupon(db: Db, id: string | null): Promise<CouponInfo> {
   if (!id) return null;
-  const { data } = await db.from("coupons").select("code, discount_type, discount_value, expires_at, active").eq("id", id).maybeSingle();
+  const { data, error } = await db.from("coupons").select("code, discount_type, discount_value, expires_at, active").eq("id", id).maybeSingle();
+  if (error) throw new Error(`Coupon could not be loaded: ${error.message}`);
   if (!data || !data.active) return null;
   const v = Number(data.discount_value);
   const offer = data.discount_type === "percentage" ? `${v}% off` : `£${v.toFixed(2)} off`;
@@ -212,26 +213,44 @@ export async function processQueue(db: Db, opts: { maxBatches?: number; onlyCamp
     const allowance = await remainingToday(db, settings.daily_cap);
     if (allowance <= 0) break;
     // The capped claim counts in-flight sends under a lock, so parallel runs can never exceed the daily cap.
-    const { data: claimed, error } = await db.rpc("claim_email_queue_capped", { _limit: Math.min(QUEUE_BATCH_SIZE, allowance), _cap: settings.daily_cap, _since: ukDayStart(ukDate()).toISOString() });
+    const { data: claimed, error } = await db.rpc("claim_email_queue_scoped", { _limit: Math.min(QUEUE_BATCH_SIZE, allowance), _cap: settings.daily_cap, _since: ukDayStart(ukDate()).toISOString(), _campaign_id: opts.onlyCampaignId ?? null });
     if (error) throw new Error(error.message);
     const rows: any[] = claimed ?? [];
     if (!rows.length) break;
     const emails = [...new Set(rows.map((r) => r.email))];
-    const [{ data: contacts, error: ce }, { data: mcs, error: me }] = await Promise.all([
+    const quietSince = new Date(Date.now() - 90 * 86400000).toISOString();
+    const [{ data: contacts, error: ce }, { data: mcs, error: me }, history] = await Promise.all([
       db.from("contacts").select("email, name, marketing_consent, unsubscribed_at, suppression_reason").in("email", emails),
       db.from("marketing_contacts").select("id, email, unsubscribe_token, last_marketing_at").in("email", emails),
+      all(db, "email_queue", "id, email, status, sent_at, updated_at", q => q.in("email", emails).gte("updated_at", quietSince)
+        .or("status.eq.sent,status.eq.sending,and(status.eq.failed,last_error.ilike.Send outcome unknown*)"))
+        .then(data => ({ data, error: null })).catch(() => ({ data: [], error: true })),
     ]);
-    if (ce || me) throw new Error((ce ?? me).message);
+    if (ce || me || history.error) {
+      for (const row of rows) await recordQueueFailure(db, row, "Customer details temporarily unavailable", totals);
+      break;
+    }
     const contactBy = new Map<string, any>((contacts ?? []).map((c: any) => [c.email, c]));
     const mcBy = new Map<string, any>((mcs ?? []).map((c: any) => [c.email, c]));
+    const ownClaims = new Set(rows.map(row => row.id));
+    const recentByEmail = new Map<string, string>();
+    for (const event of history.data) {
+      if (ownClaims.has(event.id)) continue;
+      const at = event.status === "sent" ? event.sent_at : event.updated_at;
+      if (at && at > (recentByEmail.get(event.email) ?? "")) recentByEmail.set(event.email, at);
+    }
     const ready: Array<{ row: any; msg: Outgoing }> = [];
     const emailedThisBatch = new Set<string>();
     for (const row of rows) {
       const key = row.campaign_id ? `c:${row.campaign_id}` : `r:${row.rule_id}`;
       if (!sources.has(key)) {
-        const { data } = row.campaign_id
+        const { data, error: sourceError } = row.campaign_id
           ? await db.from("email_campaigns").select("id, subject, body, coupon_id, status").eq("id", row.campaign_id).maybeSingle()
           : await db.from("automation_rules").select("id, subject, body, coupon_id, active, quiet_days").eq("id", row.rule_id).maybeSingle();
+        if (sourceError) {
+          await recordQueueFailure(db, row, "Email content temporarily unavailable", totals);
+          continue;
+        }
         sources.set(key, data ?? null);
       }
       const src = sources.get(key);
@@ -240,31 +259,36 @@ export async function processQueue(db: Db, opts: { maxBatches?: number; onlyCamp
       const quiet = row.rule_id ? Number(src?.quiet_days ?? settings.quiet_days) : settings.quiet_days;
       const reason = emailedThisBatch.has(row.email) ? "quiet_days"
         : !mc ? "not_a_customer"
-        : queueSkipReason(contactBy.get(row.email) ?? null, { lastMarketingAt: mc.last_marketing_at, quietDays: quiet, sourceActive: active });
+        : queueSkipReason(contactBy.get(row.email) ?? null, { lastMarketingAt: [mc.last_marketing_at, recentByEmail.get(row.email)].filter(Boolean).sort().at(-1) ?? null, quietDays: quiet, sourceActive: active });
       if (reason) {
-        await db.from("email_queue").update({ status: "skipped", skip_reason: reason, locked_at: null }).eq("id", row.id);
+        const saved = await db.from("email_queue").update({ status: "skipped", skip_reason: reason, locked_at: null }).eq("id", row.id);
+        if (saved.error) throw new Error("The email skip could not be recorded.");
         totals.skipped++;
         continue;
       }
-      if (!coupons.has(key)) coupons.set(key, await loadCoupon(db, src.coupon_id));
+      if (!coupons.has(key)) {
+        try { coupons.set(key, await loadCoupon(db, src.coupon_id)); }
+        catch {
+          await recordQueueFailure(db, row, "Coupon details temporarily unavailable", totals);
+          continue;
+        }
+      }
       const name = contactBy.get(row.email)?.name ?? null;
       emailedThisBatch.add(row.email);
-      ready.push({ row, msg: { to: row.email, ...renderCampaign(src, { name, token: mc.unsubscribe_token }, coupons.get(key)!) } });
+      ready.push({ row, msg: { to: row.email, ...renderCampaign(src, { name, token: mc.unsubscribe_token }, coupons.get(key) ?? null) } });
     }
     if (ready.length) {
       let results: Awaited<ReturnType<typeof sendBatch>>;
       try { results = await sendBatch(ready.map((r) => r.msg)); }
       catch { results = ready.map(() => ({ ok: false, id: null, error: "Send outcome unknown: connection interrupted; not retried to avoid a duplicate" })); }
       const now = new Date();
-      const okEmails: string[] = [];
-      const bySource = new Map<string, number>();
-      await Promise.all(ready.map(async ({ row }, k) => {
+      for (let offset = 0; offset < ready.length; offset += 6) {
+      await Promise.all(ready.slice(offset, offset + 6).map(async ({ row }, index) => {
+        const k = offset + index;
         const res = results[k] ?? { ok: false, id: null, error: "Send outcome unknown: missing result; not retried to avoid a duplicate" };
         if (res.ok) {
-          okEmails.push(row.email);
-          const key = row.campaign_id ? `c:${row.campaign_id}` : `r:${row.rule_id}`;
-          bySource.set(key, (bySource.get(key) ?? 0) + 1);
-          const saved = await db.from("email_queue").update({ status: "sent", sent_at: now.toISOString(), provider_message_id: res.id, last_error: null, locked_at: null }).eq("id", row.id);
+          // The acceptance trigger saves quiet-period tracking and source totals atomically.
+          const saved = await db.from("email_queue").update({ status: "sent", sent_at: now.toISOString(), provider_message_id: res.id, source_counted: true, last_error: null, locked_at: null }).eq("id", row.id);
           if (saved.error) throw new Error("Email accepted, but its status could not be saved. Queue recovery will prevent automatic duplicate sends.");
           totals.sent++;
           return saved;
@@ -275,12 +299,6 @@ export async function processQueue(db: Db, opts: { maxBatches?: number; onlyCamp
         if (saved.error) throw new Error("The email failure could not be recorded.");
         return saved;
       }));
-      await markEmailed(db, okEmails);
-      for (const [key, n] of bySource) {
-        const [kind, id] = key.split(":");
-        const table = kind === "c" ? "email_campaigns" : "automation_rules";
-        const { data } = await db.from(table).select("total_sent").eq("id", id).maybeSingle();
-        await db.from(table).update({ total_sent: Number(data?.total_sent ?? 0) + n }).eq("id", id);
       }
     }
     if (rows.length < QUEUE_BATCH_SIZE) break;
@@ -290,11 +308,12 @@ export async function processQueue(db: Db, opts: { maxBatches?: number; onlyCamp
 }
 
 
-async function markEmailed(db: Db, emails: string[]) {
-  const now = new Date().toISOString();
-  for (let i = 0; i < emails.length; i += 500) {
-    await db.from("marketing_contacts").update({ last_marketing_at: now }).in("email", emails.slice(i, i + 500));
-  }
+async function recordQueueFailure(db: Db, row: any, message: string, totals: { failed: number; retrying: number }) {
+  const now = new Date();
+  const next = afterFailure(row.attempts, now);
+  const saved = await db.from("email_queue").update({ status: next.status, next_attempt_at: next.nextAttemptAt ?? now.toISOString(), last_error: message, locked_at: null }).eq("id", row.id);
+  if (saved.error) throw new Error("The email retry could not be recorded.");
+  next.status === "failed" ? totals.failed++ : totals.retrying++;
 }
 
 /** Every 15 minutes: queue due campaigns and automatic emails, then send what is due. */
@@ -353,8 +372,9 @@ export async function reconcileEmailDelivery(db: Db) {
 export async function sendCampaignImmediately(db: Db, campaign: any) {
   const customers = await loadCustomers(db);
   const { queued, skipped } = await runCampaign(db, campaign, customers);
-  const r = await processQueue(db, { maxBatches: 4 });
-  const { count } = await db.from("email_queue").select("id", { count: "exact", head: true }).eq("campaign_id", campaign.id).eq("status", "pending");
+  const r = await processQueue(db, { maxBatches: 4, onlyCampaignId: campaign.id });
+  const { count, error } = await db.from("email_queue").select("id", { count: "exact", head: true }).eq("campaign_id", campaign.id).in("status", ["pending", "sending"]);
+  if (error) throw new Error("Emails were processed, but the remaining campaign count could not be loaded. Check send history before retrying.");
   return { queued, sent: r.sent, failed: r.failed, skipped: skipped + r.skipped, remaining: count ?? 0 };
 }
 

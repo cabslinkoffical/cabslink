@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ukDate, ukDayStart, ukRange, ukMonthStart, ukBucket } from "@/lib/uk-time";
 import { bookingInTab, todayIso } from "@/lib/admin-bookings";
 import { isTourTransitionAllowed } from "@/lib/tour-enquiries";
-import { aggregateCustomers } from "@/lib/admin-lists.functions";
+import { buildCustomers } from "@/lib/my-customers";
 import { csvCell } from "@/lib/booking-export";
 
 describe("UK business dates", () => {
@@ -73,9 +73,9 @@ describe("customer total paid", () => {
       { booking_id: "b1", amount: 100, refunded_amount: 30, status: "paid" },
       { booking_id: "b2", amount: 80, refunded_amount: 0, status: "unpaid" },
     ];
-    const [c] = aggregateCustomers(rows, payments);
-    expect(c.bookings).toBe(2);
-    expect(c.spend).toBe(70);
+    const [c] = buildCustomers({ bookings: rows, payments, messages: [], customTours: [], cancellations: [], amendments: [], contacts: [], drivers: [] });
+    expect(c?.bookings).toBe(2);
+    expect(c?.spend).toBe(70);
   });
 });
 

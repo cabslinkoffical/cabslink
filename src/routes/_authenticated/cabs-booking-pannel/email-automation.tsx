@@ -116,7 +116,7 @@ function AutomationPage() {
   const test = useMutation({ mutationFn: useServerFn(sendCampaignTest), onSuccess: (r: any) => toast.success(`Test email sent to ${r.to}`), onError: (e: any) => toast.error(e.message) });
   const now = useMutation({
     mutationFn: useServerFn(sendCampaignNow),
-    onSuccess: (r: any) => { refresh(); toast.success(`Sent to ${r.sent} customer${r.sent === 1 ? "" : "s"}${r.failed ? `, ${r.failed} failed` : ""}${r.remaining ? ` — ${r.remaining} more go out over the next 15 minutes` : ""}`); },
+    onSuccess: (r: any) => { refresh(); toast.success(`Sent to ${r.sent} customer${r.sent === 1 ? "" : "s"}${r.failed ? `, ${r.failed} failed` : ""}${r.skipped ? `, ${r.skipped} skipped` : ""}${r.remaining ? ` — ${r.remaining} waiting for a scheduled run, subject to sending limits` : ""}`); },
     onError: (e: any) => toast.error(e.message),
   });
   const sendsQ = useQuery({ queryKey: ["admin", "campaign-sends", sendsFor?.id], queryFn: () => listCampaignSends({ data: { id: sendsFor.id } }), enabled: !!sendsFor });

@@ -2330,6 +2330,7 @@ export type Database = {
           scheduled_for: string
           sent_at: string | null
           skip_reason: string | null
+          source_counted: boolean
           status: string
           updated_at: string
         }
@@ -2349,6 +2350,7 @@ export type Database = {
           scheduled_for?: string
           sent_at?: string | null
           skip_reason?: string | null
+          source_counted?: boolean
           status?: string
           updated_at?: string
         }
@@ -2368,6 +2370,7 @@ export type Database = {
           scheduled_for?: string
           sent_at?: string | null
           skip_reason?: string | null
+          source_counted?: boolean
           status?: string
           updated_at?: string
         }
@@ -5825,6 +5828,7 @@ export type Database = {
           scheduled_for: string
           sent_at: string | null
           skip_reason: string | null
+          source_counted: boolean
           status: string
           updated_at: string
         }[]
@@ -5853,6 +5857,41 @@ export type Database = {
           scheduled_for: string
           sent_at: string | null
           skip_reason: string | null
+          source_counted: boolean
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_email_queue_scoped: {
+        Args: {
+          _campaign_id?: string
+          _cap: number
+          _limit: number
+          _since: string
+        }
+        Returns: {
+          attempts: number
+          campaign_id: string | null
+          contact_id: string
+          created_at: string
+          email: string
+          id: string
+          last_error: string | null
+          locked_at: string | null
+          next_attempt_at: string
+          provider_message_id: string | null
+          rule_id: string | null
+          run_key: string
+          scheduled_for: string
+          sent_at: string | null
+          skip_reason: string | null
+          source_counted: boolean
           status: string
           updated_at: string
         }[]

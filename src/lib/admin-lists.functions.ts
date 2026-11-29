@@ -102,51 +102,20 @@ export const listPaymentsPage = createServerFn({ method: "GET" })
   });
 
 // -----------------------------------------------------------------
-// Customers (aggregated from every booking, then paged)
+// Compatibility customer endpoint (uses the current customer builder)
 // -----------------------------------------------------------------
-/**
- * One row per customer email. `bookings` counts every non-deleted booking;
- * `spend` is money actually collected (settled payments net of refunds), so
- * unpaid or cancelled fares never count as spend.
- */
-export function aggregateCustomers(rows: any[], payments: any[] = []) {
-  const paidByBooking = new Map<string, number>();
-  for (const p of payments) {
-    if (!p.booking_id || !["paid", "partial", "refunded"].includes(p.status)) continue;
-    const net = Number(p.amount || 0) - Number(p.refunded_amount || 0);
-    paidByBooking.set(p.booking_id, (paidByBooking.get(p.booking_id) ?? 0) + net);
-  }
-  const map = new Map<string, any>();
-  for (const b of rows) {
-    const key = (b.email ?? "").toLowerCase();
-    if (!key) continue;
-    const existing = map.get(key) ?? { name: b.customer_name, email: b.email, phone: b.phone, bookings: 0, spend: 0, last: b.pickup_date, lastCreated: b.created_at };
-    existing.bookings += 1;
-    existing.spend = Math.round((existing.spend + (paidByBooking.get(b.id) ?? 0)) * 100) / 100;
-    if (b.pickup_date > existing.last) existing.last = b.pickup_date;
-    if (new Date(b.created_at) > new Date(existing.lastCreated)) existing.lastCreated = b.created_at;
-    map.set(key, existing);
-  }
-  return Array.from(map.values()).sort((a, b) => new Date(b.lastCreated).getTime() - new Date(a.lastCreated).getTime());
-}
-
+/** Retained for older callers; no duplicate customer aggregation logic. */
 export const listCustomersPage = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => pageInputSchema.parse(i ?? {}))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { fetchAllPages } = await import("@/lib/fetch-all-pages");
-    const [rows, payments] = await Promise.all([
-      fetchAllPages<any>((a, z) => context.supabase.from("bookings")
-        .select("id, customer_name, email, phone, price, pickup_date, status, created_at")
-        .is("deleted_at", null).order("id").range(a, z)),
-      fetchAllPages<any>((a, z) => context.supabase.from("payments")
-        .select("id, booking_id, amount, refunded_amount, status").order("id").range(a, z)),
-    ]);
+    const { loadCustomers } = await import("@/lib/marketing.server");
+    const customers = await loadCustomers(context.supabase);
     // In-memory match: plain lowercase text (emails keep their dots and @).
     const term = String(data.q ?? "").trim().toLowerCase().slice(0, 100);
-    const all = aggregateCustomers(rows, payments).filter((c) =>
-      !term || [c.name, c.email, c.phone].some((v: string) => String(v ?? "").toLowerCase().includes(term)));
+    const all = customers.map((c) => ({ name: c.name, email: c.email, phone: c.phone, bookings: c.bookings, spend: c.spend, last: c.lastPickup, lastCreated: c.lastSeen })).filter((c) =>
+      !term || [c.name, c.email, c.phone].some((v) => String(v ?? "").toLowerCase().includes(term)));
     return slicePage(all, data);
   });
 
@@ -179,6 +148,11 @@ export const listActivityLogsPage = createServerFn({ method: "GET" })
 const CANCEL_VIEWS: Record<string, string[] | null> = {
   open: ["pending", "in_review"], approved: ["approved"], declined: ["declined"], closed: ["completed", "refunded"], all: null,
 };
+export function cancellationViewStatuses(group: "paid" | "unpaid", view: string): string[] | null {
+  if (group === "unpaid" && view === "approved") return [];
+  if (group === "unpaid" && view === "closed") return ["approved", "refunded", "completed"];
+  return CANCEL_VIEWS[view] ?? null;
+}
 /** Fully refunded paid requests belong to the Refunds tab only, never the cancellation queue. */
 const NOT_FULLY_REFUNDED = "status.neq.refunded,refund_tier.is.null,refund_tier.neq.full";
 /** Which queue a request counts in. Unpaid requests have nothing to refund. */
@@ -200,9 +174,7 @@ export const listCancellationRequestsPage = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { fetchAllPages } = await import("@/lib/fetch-all-pages");
     // Unpaid requests have nothing to refund, so every finished state counts as "Cancelled".
-    const statuses = data.group === "unpaid" && data.view === "closed"
-      ? ["approved", "refunded", "completed"]
-      : CANCEL_VIEWS[data.view] ?? null;
+    const statuses = cancellationViewStatuses(data.group, data.view);
     const search = ilikeAny(["booking_ref", "customer_name", "email", "phone", "reason", "pickup_address", "dropoff_address"], data.q);
     const page = await runPaged<any>((from, to) => {
       let q = context.supabase.from("cancellation_requests").select("*", { count: "exact" });

@@ -337,6 +337,20 @@
       "when": 1795949228213,
       "tag": "0047_capped_email_queue_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795964674950,
+      "tag": "0048_scoped_email_claim_and_atomic_send_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795965350213,
+      "tag": "0049_compatible_email_acceptance_counters",
+      "breakpoints": true
     }
   ]
 }

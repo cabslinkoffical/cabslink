@@ -528,7 +528,7 @@ function Info({ label, value }: { label: string; value: string }) {
   );
 }
 
-function NotificationsPanel({ bookingId }: { bookingId: string }) {
+export function NotificationsPanel({ bookingId }: { bookingId: string }) {
   const listFn = useServerFn(listBookingNotifications);
   const retryFn = useServerFn(retryBookingNotification);
   const qc = useQueryClient();
@@ -551,10 +551,16 @@ function NotificationsPanel({ bookingId }: { bookingId: string }) {
     <div className="border-t border-border pt-4">
       <div className="flex items-center justify-between mb-3">
         <Label>Notifications</Label>
-        <span className="text-xs text-muted-foreground">{q.data?.length ?? 0} entries</span>
+        {q.data !== undefined && !q.isError && <span className="text-xs text-muted-foreground">{q.data.length} entries</span>}
       </div>
       {q.isLoading && <div className="text-xs text-muted-foreground">Loading…</div>}
-      {q.data?.length === 0 && <div className="text-xs text-muted-foreground">No notifications recorded.</div>}
+      {q.isError && <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-destructive">
+        <span>Notification history could not be loaded. Please try again.</span>
+        <Button type="button" size="sm" variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>
+          <RefreshCw className="size-3" /> Retry history
+        </Button>
+      </div>}
+      {q.isSuccess && q.data.length === 0 && <div className="text-xs text-muted-foreground">No notifications recorded.</div>}
       <ul className="space-y-2">
         {q.data?.map((n: any) => (
           <li key={n.id} className="flex items-start gap-2 text-xs border border-border rounded-md p-2">
