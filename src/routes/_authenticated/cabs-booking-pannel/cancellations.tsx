@@ -84,7 +84,7 @@ const TIER_LABELS: Record<string, string> = {
 };
 
 const money = (v: unknown) => (v == null ? "—" : `£${Number(v).toFixed(2)}`);
-const dt = (v: unknown) => (v ? new Date(String(v)).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—");
+const dt = (v: unknown) => (v ? new Date(String(v)).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" }) : "—");
 
 function Pill({ status, unpaid }: { status: string; unpaid?: boolean }) {
   const label = unpaid && status === "completed" ? "Cancelled" : STATUS_LABELS[status as Status] ?? status;

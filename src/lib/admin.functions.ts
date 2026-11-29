@@ -151,7 +151,7 @@ export const updateBooking = createServerFn({ method: "POST" })
       id: z.string().uuid(),
       patch: z.object({
         // Status changes go only through setBookingStatusFn (locks, reasons, audit trail).
-        payment_status: paymentStatusSchema.optional(),
+        // Payment state is derived from the payments ledger (upsertPayment/deletePayment), never set here.
         driver_id: z.string().uuid().nullable().optional(),
         price: z.number().nullable().optional(),
         admin_notes: z.string().nullable().optional(),
@@ -367,9 +367,11 @@ export const listDispatchDrivers = createServerFn({ method: "GET" })
       context.supabase
         .from("bookings")
         .select("driver_id, status, pickup_date")
-        .not("driver_id", "is", null),
+        .not("driver_id", "is", null)
+        .is("deleted_at", null),
     ]);
     if (driversRes.error) throw new Error(driversRes.error.message);
+    if (jobsRes.error) throw new Error(jobsRes.error.message);
     const jobs = (jobsRes.data ?? []) as Array<{ driver_id: string; status: string; pickup_date: string | null }>;
     const active = new Set(["assigned", "driver_en_route", "passenger_on_board"]);
     return (driversRes.data ?? []).map((d: any) => {

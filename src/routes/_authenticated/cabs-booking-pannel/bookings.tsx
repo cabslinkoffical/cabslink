@@ -458,12 +458,8 @@ function BookingsPage() {
                   <div className="space-y-3">
                     <div>
                       <Label>Payment status</Label>
-                      <Select value={editing.payment_status} onValueChange={v => setEditing({ ...editing, payment_status: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {["unpaid", "paid", "partial", "refunded", "failed"].map(s => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
+                      <p className="mt-1 text-sm capitalize">{String(editing.payment_status ?? "unpaid").replace(/_/g, " ")}</p>
+                      <p className="text-xs text-muted-foreground">Set automatically from recorded payments. To change it, add or edit a payment on the Payments page.</p>
                     </div>
                     <div>
                       <Label>Admin notes</Label>
@@ -501,7 +497,6 @@ function BookingsPage() {
                 <Button
                   disabled={patchMut.isPending}
                   onClick={() => patchMut.mutate({ id: editing.id, patch: {
-                    payment_status: editing.payment_status,
                     admin_notes: editing.admin_notes,
                   } })}
                 >Save changes</Button>

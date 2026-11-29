@@ -85,7 +85,7 @@ function Page() {
                   <td className="px-4 py-3 text-right font-semibold">{p.currency} {Number(p.amount).toFixed(2)}</td>
                   <td className="px-4 py-3 capitalize">{p.card_brand ? `${p.card_brand} •••• ${p.card_last4 ?? ""}` : (p.method ?? "—")}</td>
                   <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(p.paid_at ?? p.created_at).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(p.paid_at ?? p.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
                       <Button aria-label="Details" size="icon" variant="ghost" onClick={() => setDetail(p)}><Eye className="size-4" /></Button>
@@ -123,7 +123,7 @@ function Page() {
                 ["Card", detail.card_brand ? `${detail.card_brand} •••• ${detail.card_last4 ?? ""}` : detail.method],
                 ["Payment status", detail.status],
                 ["Processor status", detail.processor_status],
-                ["Paid at", detail.paid_at ? new Date(detail.paid_at).toLocaleString() : null],
+                ["Paid at", detail.paid_at ? new Date(detail.paid_at).toLocaleString("en-GB", { timeZone: "Europe/London" }) : null],
                 ["Mode", detail.environment === "sandbox" ? "Test" : detail.environment === "live" ? "Live" : null],
                 ["Checkout session", detail.reference],
                 ["Payment ID", detail.payment_intent_id],

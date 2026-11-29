@@ -75,8 +75,8 @@ function UsersPage() {
                         {isSelf && <span className="text-[10px] uppercase tracking-wider rounded-full bg-[var(--gold)]/15 text-[var(--gold)] px-2 py-0.5">You</span>}
                       </div>
                     </td>
-                    <td className="p-3 text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</td>
-                    <td className="p-3 text-xs text-muted-foreground">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString() : "—"}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString("en-GB", { timeZone: "Europe/London" }) : "—"}</td>
                     <td className="p-3">
                       <Switch
                         checked={isAdminRole}

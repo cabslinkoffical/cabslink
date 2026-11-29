@@ -173,7 +173,7 @@ function MessagesPage() {
                   </td>
                   <td className="px-4 py-3 max-w-[260px]"><div className="flex flex-col gap-1"><SourceBadge m={m} /><span className="truncate">{m.subject || "(no subject)"}</span></div></td>
                   <td className="px-4 py-3 hidden lg:table-cell max-w-[320px] truncate text-muted-foreground">{m.message}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString()}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })}</td>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${STATUS_BADGE[m.status]}`}>{m.status}</span>
                   </td>
@@ -202,7 +202,7 @@ function MessagesPage() {
                 </div>
                 <div className="flex items-center gap-2"><SourceBadge m={m} /><p className="text-sm font-medium truncate">{m.subject || "(no subject)"}</p></div>
                 <p className="text-xs text-muted-foreground line-clamp-1">{m.message}</p>
-                <p className="text-xs text-muted-foreground mt-1">{new Date(m.created_at).toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">{new Date(m.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })}</p>
               </div>
             </div>
           ))}
@@ -227,7 +227,7 @@ function MessagesPage() {
               </SheetHeader>
               <div className="mt-4 space-y-3 text-sm">
                 <p><strong>{active.name}</strong> · {active.email}{active.phone ? ` · ${active.phone}` : ""}</p>
-                <p className="text-xs text-muted-foreground">{new Date(active.created_at).toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{new Date(active.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })}</p>
                 <div className="rounded-lg border border-border bg-muted/30 p-4 whitespace-pre-wrap">{active.message}</div>
 
                 <div className="border-t border-border pt-4">

@@ -8,13 +8,15 @@ import { Label } from "@/components/ui/label";
 import { StatCard, EmptyState } from "@/components/admin/ui";
 import { getOwnAnalytics } from "@/lib/own-analytics.functions";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics-ga";
+import { ukDate, addDays } from "@/lib/uk-time";
 import { Eye, Users, MousePointerClick, Activity, Repeat, LogOut, Radio, ExternalLink, ShieldCheck, Clock, Target, Phone } from "lucide-react";
 
 const GOLD = "#dfaf26";
 const NAVY = "#0e182c";
 const fmtDur = (sec: number) => { const m = Math.floor(sec / 60); const s = Math.round(sec % 60); return m ? `${m}m ${s}s` : `${s}s`; };
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
-const daysAgo = (n: number) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - n); return d; };
+// UK calendar days, so "Today" matches the UK business day in GMT and BST.
+const ukToday = () => ukDate();
+const daysAgo = (n: number) => addDays(ukDate(), -n);
 
 function List({ title, items }: { title: string; items: { name: string; count: number }[] }) {
   const max = Math.max(1, ...items.map(i => i.count));
@@ -40,8 +42,8 @@ function List({ title, items }: { title: string; items: { name: string; count: n
 
 export function OwnAnalyticsTab() {
   const [preset, setPreset] = useState<"1" | "7" | "30" | "90">("30");
-  const [from, setFrom] = useState(isoDay(daysAgo(29)));
-  const [to, setTo] = useState(isoDay(new Date()));
+  const [from, setFrom] = useState((daysAgo(29)));
+  const [to, setTo] = useState(ukToday());
   const run = useServerFn(getOwnAnalytics);
   const q = useQuery({
     queryKey: ["own-analytics", from, to],
@@ -49,7 +51,7 @@ export function OwnAnalyticsTab() {
     refetchInterval: 60_000,
   });
   const r = q.data;
-  const pick = (p: typeof preset) => { setPreset(p); setFrom(isoDay(daysAgo(Number(p) - 1))); setTo(isoDay(new Date())); };
+  const pick = (p: typeof preset) => { setPreset(p); setFrom((daysAgo(Number(p) - 1))); setTo(ukToday()); };
 
   return (
     <div className="space-y-6">

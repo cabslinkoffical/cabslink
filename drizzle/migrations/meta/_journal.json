@@ -330,6 +330,13 @@
       "when": 1795933676891,
       "tag": "0046_refund_record_payment_status_type",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795949228213,
+      "tag": "0047_capped_email_queue_claim",
+      "breakpoints": true
     }
   ]
 }

@@ -108,7 +108,7 @@ function AddressesPage() {
                   <td className="px-4 py-3">£{Number(a.pickup_charge).toFixed(2)}</td>
                   <td className="px-4 py-3">£{Number(a.dropoff_charge).toFixed(2)}</td>
                   <td className="px-4 py-3"><StatusBadge status={a.active ? "active" : "inactive"} /></td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
                       <Button aria-label="Edit" size="icon" variant="ghost" onClick={() => setForm({ ...empty, ...a })}><Edit className="size-4" /></Button>

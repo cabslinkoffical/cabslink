@@ -211,7 +211,8 @@ export async function processQueue(db: Db, opts: { maxBatches?: number; onlyCamp
   for (let batch = 0; batch < (opts.maxBatches ?? 20) && Date.now() - started < 25_000; batch++) {
     const allowance = await remainingToday(db, settings.daily_cap);
     if (allowance <= 0) break;
-    const { data: claimed, error } = await db.rpc("claim_email_queue", { _limit: Math.min(QUEUE_BATCH_SIZE, allowance) });
+    // The capped claim counts in-flight sends under a lock, so parallel runs can never exceed the daily cap.
+    const { data: claimed, error } = await db.rpc("claim_email_queue_capped", { _limit: Math.min(QUEUE_BATCH_SIZE, allowance), _cap: settings.daily_cap, _since: ukDayStart(ukDate()).toISOString() });
     if (error) throw new Error(error.message);
     const rows: any[] = claimed ?? [];
     if (!rows.length) break;

@@ -87,7 +87,7 @@ function AdminBlogList() {
                   <td className="px-3 py-2">{r.category?.name ?? "—"}</td>
                   <td className="px-3 py-2">{r.author?.name ?? "—"}</td>
                   <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
-                  <td className="px-3 py-2 text-xs text-muted-foreground">{new Date(r.updated_at).toLocaleDateString()}</td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground">{new Date(r.updated_at).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}</td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     {r.status === "published" && (
                       <a href={`/blog/${r.slug}`} target="_blank" rel="noreferrer">

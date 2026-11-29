@@ -62,7 +62,7 @@ function Page() {
                   <td className="px-4 py-3">{b.reason ?? "—"}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground max-w-xs truncate">{b.admin_notes ?? "—"}</td>
                   <td className="px-4 py-3"><StatusBadge status={b.active ? "active" : "inactive"} /></td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(b.created_at).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(b.created_at).toLocaleDateString("en-GB", { timeZone: "Europe/London" })}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
                       <Button aria-label="Edit" size="icon" variant="ghost" onClick={() => setForm({ ...empty, ...b })}><Edit className="size-4" /></Button>

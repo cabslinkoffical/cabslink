@@ -117,7 +117,7 @@ function Page() {
                 <Fragment key={row.id}>
                   <tr className="hover:bg-muted/30 cursor-pointer" onClick={() => setExpanded(expanded === row.id ? null : row.id)}>
                     <td className="pl-3">{expanded === row.id ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(row.created_at).toLocaleString()}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{new Date(row.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })}</td>
                     <td className="px-4 py-3">{row.actor_email ?? <span className="text-muted-foreground">system</span>}</td>
                     <td className={`px-4 py-3 font-medium capitalize ${actionColor(row.action)}`}>{row.action}</td>
                     <td className="px-4 py-3"><code className="text-xs">{row.entity}</code></td>
