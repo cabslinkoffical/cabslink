@@ -347,84 +347,7 @@ function HomePage() {
 
 
       {/* SERVICES */}
-      <section aria-labelledby="home-services-title" className="section-y bg-background">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-border pb-8">
-            <div className="max-w-2xl">
-              <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-normal text-gold-ink">
-                <span aria-hidden="true" className="h-px w-8 bg-gold" /> Our services
-              </p>
-              <h2 id="home-services-title" className="mt-3 font-display text-4xl font-semibold leading-tight tracking-normal text-foreground md:text-5xl">
-                Travel, made simple.
-              </h2>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
-                Reliable private travel for airport arrivals, business journeys, groups and tours.
-              </p>
-            </div>
-            <Button asChild variant="outline" className="shrink-0 gap-4 rounded-none border-border shadow-none">
-              <Link to="/services">View all services <ArrowRight className="size-4" /></Link>
-            </Button>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-0 md:grid-cols-12">
-            {serviceTiles.map((t, i) => {
-              const featured = i < 2;
-              return (
-              <Link
-                key={t.name}
-                to={t.to}
-                className={`group min-w-0 ${featured
-                  ? `mb-8 block ${i === 0 ? "md:col-span-7" : "md:col-span-5"}`
-                  : "flex items-center gap-4 border-t border-border py-6 md:col-span-6 lg:gap-6"}`}
-              >
-                <div className={featured
-                  ? "relative h-56 overflow-hidden bg-muted sm:h-64 lg:h-72"
-                  : "relative h-24 w-24 shrink-0 overflow-hidden bg-muted sm:h-28 sm:w-32"}>
-                  <img
-                    src={t.image.src}
-                    srcSet={t.image.srcSet}
-                    sizes={featured ? "(max-width: 767px) calc(100vw - 2rem), 650px" : "128px"}
-                    alt={`${t.name} by Cabslink`}
-                    width={t.image.width}
-                    height={t.image.height}
-                    loading="lazy"
-                    decoding="async"
-                    className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
-                  {featured && (
-                    <span className="absolute left-5 top-5 flex items-center gap-2 bg-background px-3 py-2 text-[11px] font-semibold text-foreground">
-                      <t.icon className="size-4 text-gold-ink" aria-hidden="true" /> {t.kicker}
-                    </span>
-                  )}
-                </div>
-
-                <div className={`min-w-0 flex-1 ${featured
-                  ? `min-h-40 border-b-2 border-gold p-6 sm:p-7 ${i === 0 ? "bg-navy text-navy-foreground" : "bg-surface-2 text-foreground"}`
-                  : "text-foreground"}`}>
-                  <div className="flex items-center gap-3">
-                    <span aria-hidden="true" className={`text-xs font-medium tabular-nums ${featured && i === 0 ? "text-gold" : "text-gold-ink"}`}>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      {!featured && <span className="mb-1 block text-[10px] font-medium uppercase tracking-normal text-muted-foreground">{t.kicker}</span>}
-                      <h3 className={`font-display font-semibold tracking-normal ${featured ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}>{t.name}</h3>
-                    </div>
-                    <span className={`grid size-9 shrink-0 place-items-center rounded-full border transition-colors duration-200 group-hover:bg-gold group-hover:text-gold-foreground motion-reduce:transition-none ${featured && i === 0 ? "border-navy-foreground/30 text-gold" : "border-border text-foreground"}`}>
-                      <ArrowRight className="size-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0 motion-reduce:transition-none" aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className={`mt-3 text-sm leading-6 ${featured && i === 0 ? "text-navy-foreground/80" : "text-muted-foreground"}`}>{t.desc}</p>
-                </div>
-              </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-
-
-
+      <ServicesShowcase />
 
       {/* VEHICLE CLASSES */}
       <FleetClassesSection />
@@ -928,3 +851,81 @@ function FleetClassesSection() {
 
 
 
+
+function ServicesShowcase() {
+  const [active, setActive] = useState(0);
+  const current = serviceTiles[active] ?? serviceTiles[0];
+  return (
+    <section aria-labelledby="home-services-title" className="section-y bg-background">
+      <div className="container-x">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-normal text-gold-ink">
+              <span aria-hidden="true" className="h-px w-8 bg-gold" /> Our services
+            </p>
+            <h2 id="home-services-title" className="mt-3 font-display text-4xl font-semibold leading-tight tracking-normal text-foreground md:text-5xl">
+              Where we can take you
+            </h2>
+          </div>
+          <Button asChild variant="outline" className="shrink-0 gap-2 rounded-full border-border shadow-none">
+            <Link to="/services">All services <ArrowRight className="size-4" /></Link>
+          </Button>
+        </div>
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <ul className="border-t border-border lg:col-span-7">
+            {serviceTiles.map((t, i) => {
+              const on = i === active;
+              return (
+                <li key={t.name} className="border-b border-border">
+                  <Link
+                    to={t.to}
+                    onMouseEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-6"
+                  >
+                    <span className={`grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-200 motion-reduce:transition-none ${on ? "bg-navy text-gold" : "bg-surface-2 text-gold-ink"}`}>
+                      <t.icon className="size-[18px]" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h3 className={`font-display text-xl font-semibold tracking-normal transition-colors sm:text-2xl ${on ? "text-gold-ink" : "text-foreground"}`}>{t.name}</h3>
+                        <span className="text-[11px] font-medium text-muted-foreground">{t.kicker}</span>
+                      </div>
+                      <span className="mt-1 block text-sm leading-6 text-muted-foreground">{t.desc}</span>
+                    </div>
+                    <ArrowRight className={`size-4 shrink-0 transition-all duration-200 motion-reduce:transition-none ${on ? "translate-x-0 text-gold-ink opacity-100" : "-translate-x-1 text-muted-foreground opacity-40"}`} aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="hidden lg:col-span-5 lg:block">
+            <div className="sticky top-28 overflow-hidden rounded-2xl bg-muted">
+              <div className="relative aspect-[4/5]">
+                {serviceTiles.map((t, i) => (
+                  <img
+                    key={t.name}
+                    src={t.image.src}
+                    srcSet={t.image.srcSet}
+                    sizes="480px"
+                    alt={i === active ? `${t.name} by Cabslink` : ""}
+                    aria-hidden={i !== active}
+                    width={t.image.width}
+                    height={t.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    className={`absolute inset-0 size-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${i === active ? "opacity-100" : "opacity-0"}`}
+                  />
+                ))}
+                <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-navy/85 to-transparent" />
+                <p className="absolute bottom-5 left-6 right-6 font-display text-xl font-semibold text-navy-foreground">{current.name}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
