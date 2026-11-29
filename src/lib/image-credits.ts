@@ -10,6 +10,11 @@ export type ImageCredit = {
 };
 
 export const IMAGE_CREDITS: ImageCredit[] = [
+  { label: "Homepage: airport transfers", file: "Easyjet A319 at Edinburgh Airport.jpg", author: "Scglossop1", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Easyjet_A319_at_Edinburgh_Airport.jpg" },
+  { label: "Homepage: private tours", file: "The Three Sisters, Glencoe, Scotland.jpg", author: "rboed", license: "CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:The_Three_Sisters,_Glencoe,_Scotland.jpg" },
+  { label: "Homepage: cruise ports", file: "Caribbean Princess moored in the Firth of Forth - geograph.org.uk - 5475337.jpg", author: "Gareth James", license: "CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:Caribbean_Princess_moored_in_the_Firth_of_Forth_-_geograph.org.uk_-_5475337.jpg" },
+  { label: "Homepage: corporate travel", file: "Edinburgh International Conference Centre - geograph.org.uk - 3729465.jpg", author: "Bill Boaden", license: "CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:Edinburgh_International_Conference_Centre_-_geograph.org.uk_-_3729465.jpg" },
+  { label: "Homepage: group travel", file: "2019 Mercedes-Benz V-Class (W447) 1X7A1743.jpg", author: "Alexander-93", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:2019_Mercedes-Benz_V-Class_(W447)_1X7A1743.jpg" },
   { label: "Airport transfers", file: "Edinburgh Airport from the air - geograph.org.uk - 6228580.jpg", author: "Mike Pennington", license: "CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:Edinburgh_Airport_from_the_air_-_geograph.org.uk_-_6228580.jpg" },
   { label: "Corporate travel", file: "MERCEDES-BENZ S-CLASS (W223) China (18).jpg", author: "Dinkun Chen", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:MERCEDES-BENZ_S-CLASS_(W223)_China_(18).jpg" },
   { label: "Tours", file: "Glenfinnan Viaduct - Jacobite Express.jpg", author: "Eric Kilby", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Glenfinnan_Viaduct_-_Jacobite_Express.jpg" },

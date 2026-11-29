@@ -44,7 +44,7 @@ import vclassAsset from "@/assets/fleet/vclass.png.asset.json";
 import rangeroverAsset from "@/assets/fleet/rangerover.png.asset.json";
 import rollsAsset from "@/assets/fleet/rolls.png.asset.json";
 import { fleetThumbnailUrl, asFleetAsset } from "@/lib/fleet-image";
-import { HOME_FLEET_IMAGES, HOME_SERVICE_IMAGES, type ResponsiveImage } from "@/lib/home-image-variants";
+import { HOME_FLEET_IMAGES, HOME_SERVICE_IMAGES, HOME_SERVICE_PORTRAITS, type ResponsiveImage } from "@/lib/home-image-variants";
 
 type HeroVehicle = {
   key: string;
@@ -144,12 +144,12 @@ const trustStats = [
 
 
 const serviceTiles = [
-  { name: "Airport Transfers", kicker: "Most booked", desc: "Flight-tracked pickups at every UK airport, with optional meet & greet.", image: HOME_SERVICE_IMAGES.airport, to: "/airport-transfers", icon: Plane },
-  { name: "Private Tours", kicker: "Signature", desc: "Driver-led days across Scotland, entirely at your pace.", image: HOME_SERVICE_IMAGES.tours, to: "/tours", icon: Gem },
-  { name: "Cruise Ports", kicker: "Embarkation", desc: "Timed port transfers with room for every case and trunk.", image: HOME_SERVICE_IMAGES.cruise, to: "/cruise-transfers", icon: Compass },
-  { name: "Rail Stations", kicker: "City to city", desc: "Kerbside pickups at UK terminals, timed to your train.", image: HOME_SERVICE_IMAGES.station, to: "/stations", icon: RouteIcon },
-  { name: "Corporate Travel", kicker: "Business", desc: "Account-managed journeys with invoicing and priority support.", image: HOME_SERVICE_IMAGES.corporate, to: "/corporate-travel", icon: Building2 },
-  { name: "Group Travel", kicker: "Groups", desc: "MPVs and eight-seater vans planned as a single job.", image: HOME_SERVICE_IMAGES.group, to: "/group-transfers", icon: Users },
+  { name: "Airport Transfers", kicker: "Most booked", desc: "Flight-tracked pickups at every UK airport, with optional meet & greet.", image: HOME_SERVICE_IMAGES.airport, portrait: HOME_SERVICE_PORTRAITS.airport, to: "/airport-transfers", icon: Plane },
+  { name: "Private Tours", kicker: "Signature", desc: "Driver-led days across Scotland, entirely at your pace.", image: HOME_SERVICE_IMAGES.tours, portrait: HOME_SERVICE_PORTRAITS.tours, to: "/tours", icon: Gem },
+  { name: "Cruise Ports", kicker: "Embarkation", desc: "Timed port transfers with room for every case and trunk.", image: HOME_SERVICE_IMAGES.cruise, portrait: HOME_SERVICE_PORTRAITS.cruise, to: "/cruise-transfers", icon: Compass },
+  { name: "Rail Stations", kicker: "City to city", desc: "Kerbside pickups at UK terminals, timed to your train.", image: HOME_SERVICE_IMAGES.station, portrait: HOME_SERVICE_PORTRAITS.station, to: "/stations", icon: RouteIcon },
+  { name: "Corporate Travel", kicker: "Business", desc: "Account-managed journeys with invoicing and priority support.", image: HOME_SERVICE_IMAGES.corporate, portrait: HOME_SERVICE_PORTRAITS.corporate, to: "/corporate-travel", icon: Building2 },
+  { name: "Group Travel", kicker: "Groups", desc: "MPVs and eight-seater vans planned as a single job.", image: HOME_SERVICE_IMAGES.group, portrait: HOME_SERVICE_PORTRAITS.group, to: "/group-transfers", icon: Users },
 ];
 
 
@@ -907,13 +907,13 @@ function ServicesShowcase() {
                 {serviceTiles.map((t, i) => (
                   <img
                     key={t.name}
-                    src={t.image.src}
-                    srcSet={t.image.srcSet}
-                    sizes="480px"
+                    src={t.portrait.src}
+                    srcSet={t.portrait.srcSet}
+                    sizes="(min-width: 1024px) 480px, 0px"
                     alt={i === active ? `${t.name} by Cabslink` : ""}
                     aria-hidden={i !== active}
-                    width={t.image.width}
-                    height={t.image.height}
+                    width={t.portrait.width}
+                    height={t.portrait.height}
                     loading="lazy"
                     decoding="async"
                     className={`absolute inset-0 size-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${i === active ? "opacity-100" : "opacity-0"}`}

@@ -36,6 +36,19 @@ import fleetElectricSaloon520 from "@/assets/home/fleet/electric-saloon-520.webp
 import fleetElectricMpv260 from "@/assets/home/fleet/electric-mpv-260.webp";
 import fleetElectricMpv520 from "@/assets/home/fleet/electric-mpv-520.webp";
 
+import airportP480 from "@/assets/home/services/airport-portrait-480.webp";
+import airportP960 from "@/assets/home/services/airport-portrait-960.webp";
+import toursP480 from "@/assets/home/services/tours-portrait-480.webp";
+import toursP960 from "@/assets/home/services/tours-portrait-960.webp";
+import cruiseP480 from "@/assets/home/services/cruise-portrait-480.webp";
+import cruiseP960 from "@/assets/home/services/cruise-portrait-960.webp";
+import stationP480 from "@/assets/home/services/station-portrait-480.webp";
+import stationP960 from "@/assets/home/services/station-portrait-960.webp";
+import corporateP480 from "@/assets/home/services/corporate-portrait-480.webp";
+import corporateP960 from "@/assets/home/services/corporate-portrait-960.webp";
+import groupP480 from "@/assets/home/services/group-portrait-480.webp";
+import groupP960 from "@/assets/home/services/group-portrait-960.webp";
+
 export type ResponsiveImage = {
   src: string;
   srcSet: string;
@@ -57,6 +70,23 @@ export const HOME_SERVICE_IMAGES = {
   corporate: responsive(serviceCorporate360, serviceCorporate700, 700, 467),
   group: responsive(serviceGroup360, serviceGroup700, 700, 466),
   tours: responsive(serviceTours360, serviceTours700, 700, 467),
+} as const;
+
+const portrait = (small: string, large: string): ResponsiveImage => ({
+  src: large,
+  srcSet: `${small} 480w, ${large} 960w`,
+  width: 960,
+  height: 1200,
+});
+
+/** Tall 4:5 crops for the homepage services photo panel. */
+export const HOME_SERVICE_PORTRAITS = {
+  airport: portrait(airportP480, airportP960),
+  tours: portrait(toursP480, toursP960),
+  cruise: portrait(cruiseP480, cruiseP960),
+  station: portrait(stationP480, stationP960),
+  corporate: portrait(corporateP480, corporateP960),
+  group: portrait(groupP480, groupP960),
 } as const;
 
 const fleet = (small: string, large: string): ResponsiveImage => ({
