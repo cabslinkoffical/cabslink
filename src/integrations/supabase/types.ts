@@ -613,6 +613,7 @@ export type Database = {
           previous: Json
           refund_amount: number | null
           status: Database["public"]["Enums"]["amendment_status"]
+          top_up_due: number | null
           top_up_paid_at: string | null
           updated_at: string
         }
@@ -634,6 +635,7 @@ export type Database = {
           previous?: Json
           refund_amount?: number | null
           status?: Database["public"]["Enums"]["amendment_status"]
+          top_up_due?: number | null
           top_up_paid_at?: string | null
           updated_at?: string
         }
@@ -655,6 +657,7 @@ export type Database = {
           previous?: Json
           refund_amount?: number | null
           status?: Database["public"]["Enums"]["amendment_status"]
+          top_up_due?: number | null
           top_up_paid_at?: string | null
           updated_at?: string
         }
@@ -5878,6 +5881,18 @@ export type Database = {
         }[]
       }
       rate_limits_cleanup: { Args: never; Returns: undefined }
+      record_cancellation_refund: {
+        Args: {
+          _actor_id: string
+          _booking_id: string
+          _payment_id: string
+          _pence: number
+          _refund_id: string
+          _refunded_total_pence: number
+          _request_id: string
+        }
+        Returns: undefined
+      }
       redeem_coupon: {
         Args: {
           _amount: number

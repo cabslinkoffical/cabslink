@@ -798,6 +798,7 @@ export const submitBookingAmendment = createServerFn({ method: "POST" })
         old_price: quote.currentPrice,
         new_price: quote.newPrice,
         delta: quote.delta,
+        top_up_due: quote.outcome === "topup" ? quote.amountDue : 0,
         payment_status_at_request: quote.paymentStatus,
         changes: c as unknown as Record<string, unknown>,
         previous,

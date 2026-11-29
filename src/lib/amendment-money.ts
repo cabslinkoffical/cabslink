@@ -7,6 +7,12 @@
  */
 export type AmendmentOutcome = "even" | "topup" | "refund" | "pay_full";
 
+/** Saved top-up, never a negative fare delta presented as money due. */
+export function amendmentTopUpDue(row: { top_up_due?: unknown; delta?: unknown }): number {
+  const amount = Number(row.top_up_due ?? row.delta ?? 0);
+  return Number.isFinite(amount) ? Math.max(0, amount) : 0;
+}
+
 export function amendmentMoney(input: {
   paymentStatus: string;
   /** New fare minus the fare before this change, in pounds. */

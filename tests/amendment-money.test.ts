@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { amendmentMoney } from "@/lib/amendment-money";
+import { amendmentMoney, amendmentTopUpDue } from "@/lib/amendment-money";
 
 describe("booking change money", () => {
+  it("shows the saved £10 owed rather than a negative £10 fare change", () => {
+    expect(amendmentTopUpDue({ top_up_due: 10, delta: -10 })).toBe(10);
+    expect(amendmentTopUpDue({ delta: -10 })).toBe(0);
+  });
   it("charges only what is still owed when an earlier refund is open", () => {
     // Paid £49.62, fare cut to £39.62 (refund £10 not yet sent), then raised to £79.24.
     const r = amendmentMoney({ paymentStatus: "paid", delta: 39.62, newPrice: 79.24, balancePence: 7924 - 4962 });

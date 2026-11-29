@@ -15,7 +15,7 @@ export async function settleAmendmentPayment(opts: {
 }): Promise<{ recordedPence: number; paymentStatus: string | null }> {
   const { db } = opts;
   const aRes = await db.from("booking_amendments")
-    .select("id, booking_id, booking_ref, delta, top_up_paid_at")
+    .select("id, booking_id, booking_ref, delta, top_up_due, top_up_paid_at")
     .eq("id", opts.amendmentId).maybeSingle();
   if (aRes.error) throw new Error(aRes.error.message);
   const amendment = aRes.data;
@@ -39,17 +39,24 @@ export async function settleAmendmentPayment(opts: {
       .select("id").maybeSingle();
     if (claim.error) throw new Error(claim.error.message);
     if (claim.data) {
-      const deltaPence = Math.max(0, Math.round(Number(amendment.delta ?? 0) * 100));
-      if (deltaPence > 0) {
+      let inserted = false;
+      try {
         const bRes = await db.from("bookings").select("id, price, quoted_total").eq("id", bookingId).maybeSingle();
         if (bRes.error || !bRes.data) {
-          await db.from("booking_amendments").update({ top_up_paid_at: null }).eq("id", amendment.id);
           throw new Error(bRes.error?.message ?? "Booking not found");
         }
-        const fare = bookingAmountPence(bRes.data as BookingForPayment) ?? 0;
+        const fare = bookingAmountPence(bRes.data as BookingForPayment);
+        if (fare == null) throw new Error("Booking price is unavailable");
         const held = netCollectedPence(await paidPayments(db, bookingId));
+        const outstanding = Math.max(0, fare - held);
+        // Legacy positive deltas cap the old request; a negative/zero legacy
+        // delta can still have an outstanding top-up after repeated changes.
+        const due = amendment.top_up_due == null
+          ? (Number(amendment.delta) > 0 ? Number(amendment.delta) : outstanding / 100)
+          : Number(amendment.top_up_due);
+        if (!Number.isFinite(due) || due < 0) throw new Error("Change request payment amount is invalid");
         // Record only what is genuinely still owed, never more than this request's top-up.
-        recordedPence = Math.min(deltaPence, Math.max(0, fare - held));
+        recordedPence = Math.min(Math.round(due * 100), outstanding);
         if (recordedPence > 0) {
           const ins = await db.from("payments").insert({
             booking_id: bookingId,
@@ -62,10 +69,17 @@ export async function settleAmendmentPayment(opts: {
             paid_at: claimedAt,
           });
           if (ins?.error) {
-            await db.from("booking_amendments").update({ top_up_paid_at: null }).eq("id", amendment.id);
             throw new Error(`The payment could not be recorded: ${ins.error.message}`);
           }
+          inserted = true;
         }
+      } catch (error) {
+        if (!inserted) {
+          const release = await db.from("booking_amendments").update({ top_up_paid_at: null })
+            .eq("id", amendment.id).eq("top_up_paid_at", claimedAt);
+          if (release.error) throw new Error("Payment was not recorded and the request could not be unlocked. Please check it before retrying.");
+        }
+        throw error;
       }
     }
   }

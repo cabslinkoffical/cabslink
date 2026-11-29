@@ -48,7 +48,10 @@ export function TourBuilder({ open, tourId, onClose, onSaved }: {
   const [id, setId] = useState<string | null>(tourId);
   const draft = useQuery({
     queryKey: ["admin", "tour-draft", id],
-    queryFn: () => fetchDraft({ data: { id: id! } }),
+    queryFn: () => {
+      if (!id) throw new Error("No tour selected");
+      return fetchDraft({ data: { id } });
+    },
     enabled: open && !!id,
   });
 
@@ -189,6 +192,7 @@ export function TourBuilder({ open, tourId, onClose, onSaved }: {
           }
         } catch (e: any) {
           toast.error(`Details saved, but prices weren't: ${e.message ?? "please check the length and stops."}`);
+          return null;
         }
       }
       qc.invalidateQueries({ queryKey: ["admin", "scenic-templates"] });

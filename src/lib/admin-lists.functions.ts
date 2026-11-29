@@ -8,6 +8,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { pageInputSchema, runPaged, ilikeAny, slicePage } from "@/lib/admin-paging";
+import { amendmentTopUpDue } from "@/lib/amendment-money";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
@@ -258,14 +259,14 @@ export const listBookingAmendmentsPage = createServerFn({ method: "GET" })
       return q.order("created_at", { ascending: false }).order("id", { ascending: false }).range(from, to);
     }, data);
     const all = await fetchAllPages<any>((a, z) => context.supabase.from("booking_amendments")
-      .select("id, status, delta, refund_amount").order("id").range(a, z));
+      .select("id, status, delta, top_up_due, refund_amount").order("id").range(a, z));
     const counts: Record<string, number> = { all: all.length, open: 0 };
     let topUpDue = 0;
     let refundDue = 0;
     for (const r of all) {
       counts[r.status] = (counts[r.status] ?? 0) + 1;
       if (r.status === "pending_payment" || r.status === "awaiting_refund") counts.open += 1;
-      if (r.status === "pending_payment") topUpDue += Number(r.delta ?? 0);
+      if (r.status === "pending_payment") topUpDue += amendmentTopUpDue(r);
       if (r.status === "awaiting_refund") refundDue += Number(r.refund_amount ?? Math.abs(Number(r.delta ?? 0)));
     }
     return { ...page, counts, topUpDue, refundDue };

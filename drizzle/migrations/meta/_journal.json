@@ -316,6 +316,20 @@
       "when": 1795276771733,
       "tag": "0044_lock_admin_save_tour_pricing",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1795933249034,
+      "tag": "0045_admin_payment_and_marketing_consistency",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1795933676891,
+      "tag": "0046_refund_record_payment_status_type",
+      "breakpoints": true
     }
   ]
 }

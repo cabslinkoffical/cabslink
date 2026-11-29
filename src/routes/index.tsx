@@ -17,7 +17,6 @@ import {
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { BookingWidget } from "@/components/site/BookingWidget";
-import { TransferAdvisor } from "@/components/site/TransferAdvisor";
 import { DraggableMarquee } from "@/components/site/DraggableMarquee";
 import { GoogleReviewsSection } from "@/components/site/GoogleReviewsSection";
 import { googleReviewsQuery } from "@/lib/google-reviews-query";
@@ -146,11 +145,11 @@ const trustStats = [
 
 const serviceTiles = [
   { name: "Airport Transfers", kicker: "Most booked", desc: "Flight-tracked pickups at every UK airport, with optional meet & greet.", image: HOME_SERVICE_IMAGES.airport, to: "/airport-transfers", icon: Plane },
+  { name: "Private Tours", kicker: "Signature", desc: "Driver-led days across Scotland, entirely at your pace.", image: HOME_SERVICE_IMAGES.tours, to: "/tours", icon: Gem },
   { name: "Cruise Ports", kicker: "Embarkation", desc: "Timed port transfers with room for every case and trunk.", image: HOME_SERVICE_IMAGES.cruise, to: "/cruise-transfers", icon: Compass },
   { name: "Rail Stations", kicker: "City to city", desc: "Kerbside pickups at UK terminals, timed to your train.", image: HOME_SERVICE_IMAGES.station, to: "/stations", icon: RouteIcon },
   { name: "Corporate Travel", kicker: "Business", desc: "Account-managed journeys with invoicing and priority support.", image: HOME_SERVICE_IMAGES.corporate, to: "/corporate-travel", icon: Building2 },
   { name: "Group Travel", kicker: "Groups", desc: "MPVs and eight-seater vans planned as a single job.", image: HOME_SERVICE_IMAGES.group, to: "/group-transfers", icon: Users },
-  { name: "Private Tours", kicker: "Signature", desc: "Driver-led days across Scotland, entirely at your pace.", image: HOME_SERVICE_IMAGES.tours, to: "/tours", icon: Gem },
 ];
 
 
@@ -275,7 +274,6 @@ function HomePage() {
 
           <div id="booking" className="home-hero-booking relative z-50 min-w-0 scroll-mt-24">
             <BookingWidget tone="dark" />
-            <TransferAdvisor />
           </div>
 
           <div
@@ -349,61 +347,77 @@ function HomePage() {
 
 
       {/* SERVICES */}
-      <section className="section-y bg-background">
+      <section aria-labelledby="home-services-title" className="section-y bg-background">
         <div className="container-x">
-          <div className="max-w-2xl">
-            <p className="eyebrow-gold text-[11px]">Our services</p>
-            <h2 className="mt-3 font-display text-4xl font-semibold leading-tight text-foreground md:text-5xl">
-              Travel, made simple.
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
-              Reliable private travel for airport arrivals, business journeys, groups and tours.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-border pb-8">
+            <div className="max-w-2xl">
+              <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-normal text-gold-ink">
+                <span aria-hidden="true" className="h-px w-8 bg-gold" /> Our services
+              </p>
+              <h2 id="home-services-title" className="mt-3 font-display text-4xl font-semibold leading-tight tracking-normal text-foreground md:text-5xl">
+                Travel, made simple.
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
+                Reliable private travel for airport arrivals, business journeys, groups and tours.
+              </p>
+            </div>
+            <Button asChild variant="outline" className="shrink-0 gap-4 rounded-none border-border shadow-none">
+              <Link to="/services">View all services <ArrowRight className="size-4" /></Link>
+            </Button>
           </div>
 
-          <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {serviceTiles.map((t, i) => (
-              <Link key={t.name} to={t.to} className="group block min-w-0">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
+          <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-0 md:grid-cols-12">
+            {serviceTiles.map((t, i) => {
+              const featured = i < 2;
+              return (
+              <Link
+                key={t.name}
+                to={t.to}
+                className={`group min-w-0 ${featured
+                  ? `mb-8 block ${i === 0 ? "md:col-span-7" : "md:col-span-5"}`
+                  : "flex items-center gap-4 border-t border-border py-6 md:col-span-6 lg:gap-6"}`}
+              >
+                <div className={featured
+                  ? "relative h-56 overflow-hidden bg-muted sm:h-64 lg:h-72"
+                  : "relative h-24 w-24 shrink-0 overflow-hidden bg-muted sm:h-28 sm:w-32"}>
                   <img
                     src={t.image.src}
                     srcSet={t.image.srcSet}
-                    sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(50vw - 2.25rem), 341px"
+                    sizes={featured ? "(max-width: 767px) calc(100vw - 2rem), 650px" : "128px"}
                     alt={`${t.name} by Cabslink`}
                     width={t.image.width}
                     height={t.image.height}
                     loading="lazy"
                     decoding="async"
-                    className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                    className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
-                  <span className="absolute left-0 top-0 flex size-10 items-center justify-center bg-primary text-xs font-semibold text-primary-foreground">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  {featured && (
+                    <span className="absolute left-5 top-5 flex items-center gap-2 bg-background px-3 py-2 text-[11px] font-semibold text-foreground">
+                      <t.icon className="size-4 text-gold-ink" aria-hidden="true" /> {t.kicker}
+                    </span>
+                  )}
                 </div>
 
-                <div className="py-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="mb-2 flex items-center gap-2 text-[var(--gold-ink)]">
-                        <t.icon className="size-4 shrink-0" aria-hidden />
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em]">{t.kicker}</span>
-                      </div>
-                      <h3 className="font-display text-xl font-semibold text-foreground md:text-2xl">{t.name}</h3>
+                <div className={`min-w-0 flex-1 ${featured
+                  ? `min-h-40 border-b-2 border-gold p-6 sm:p-7 ${i === 0 ? "bg-navy text-navy-foreground" : "bg-surface-2 text-foreground"}`
+                  : "text-foreground"}`}>
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden="true" className={`text-xs font-medium tabular-nums ${featured && i === 0 ? "text-gold" : "text-gold-ink"}`}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      {!featured && <span className="mb-1 block text-[10px] font-medium uppercase tracking-normal text-muted-foreground">{t.kicker}</span>}
+                      <h3 className={`font-display font-semibold tracking-normal ${featured ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}>{t.name}</h3>
                     </div>
-                    <ArrowRight className="mt-1 size-5 shrink-0 text-foreground transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                    <span className={`grid size-9 shrink-0 place-items-center rounded-full border transition-colors duration-200 group-hover:bg-gold group-hover:text-gold-foreground motion-reduce:transition-none ${featured && i === 0 ? "border-navy-foreground/30 text-gold" : "border-border text-foreground"}`}>
+                      <ArrowRight className="size-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0 motion-reduce:transition-none" aria-hidden="true" />
+                    </span>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground">{t.desc}</p>
+                  <p className={`mt-3 text-sm leading-6 ${featured && i === 0 ? "text-navy-foreground/80" : "text-muted-foreground"}`}>{t.desc}</p>
                 </div>
               </Link>
-            ))}
-          </div>
-
-          <div className="mt-10 pt-6">
-            <Button asChild variant="link" className="h-auto px-0 text-foreground hover:text-[var(--gold-ink)]">
-              <Link to="/services">
-                View all services <ArrowRight className="size-4" />
-              </Link>
-            </Button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -805,7 +819,7 @@ function FleetClassesSection() {
                 key={`${k.id}-${i}`}
                 aria-hidden={i >= visible.length || undefined}
                 {...(i >= visible.length ? { inert: true } : {})}
-                className="group flex h-[540px] w-[280px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-white transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_22px_46px_-20px_rgba(0,0,0,0.18)] sm:w-[300px]"
+                className="group flex h-[540px] w-[280px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground transition-colors duration-300 hover:border-gold sm:w-[300px]"
               >
 
 
@@ -824,7 +838,7 @@ function FleetClassesSection() {
                         height={responsiveImage?.height ?? 312}
                         loading="lazy"
                         decoding="async"
-                        className="relative z-10 max-h-[78%] max-w-[84%] w-auto h-auto object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.25)] transition-transform duration-500 group-hover:scale-[1.05]"
+                        className="relative z-10 max-h-[78%] max-w-[84%] w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.05] motion-reduce:transition-none"
                       />
                     ) : (
                       <span className="text-xs text-[var(--navy)]/70">Image coming soon</span>

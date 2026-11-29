@@ -968,29 +968,24 @@ export const updateBookingAmendment = createServerFn({ method: "POST" })
     if (data.refund_amount !== undefined) patch.refund_amount = data.refund_amount;
     if (data.admin_notes !== undefined) patch.admin_notes = data.admin_notes;
 
-    if (Object.keys(patch).length) {
-      const { error } = await context.supabase
-        .from("booking_amendments")
-        .update(patch)
-        .eq("id", data.id)
-        .select("booking_ref")
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-    }
-
     // Money is recorded in the payments ledger; the booking's payment state is
     // derived from what is actually held against the current fare.
+    let settlement: { recordedPence: number; paymentStatus: string | null } | null = null;
     if (data.mark_paid || data.status === "applied") {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { settleAmendmentPayment } = await import("@/lib/amendment-settlement.server");
       try {
-        const res = await settleAmendmentPayment({ db: supabaseAdmin, amendmentId: data.id, markPaid: !!data.mark_paid, actorId: context.userId });
-        return { ok: true, recordedPence: res.recordedPence, paymentStatus: res.paymentStatus };
+        settlement = await settleAmendmentPayment({ db: supabaseAdmin, amendmentId: data.id, markPaid: !!data.mark_paid, actorId: context.userId });
       } catch (e) {
-        throw new Error(`Request saved, but the payment could not be settled: ${e instanceof Error ? e.message : String(e)}`);
+        throw new Error(`Payment could not be settled; the request status was not changed: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
-    return { ok: true };
+    if (Object.keys(patch).length) {
+      const { error } = await context.supabase.from("booking_amendments")
+        .update(patch).eq("id", data.id).select("booking_ref").maybeSingle();
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true, ...(settlement ?? {}) };
   });
 
 export const deleteBookingAmendment = createServerFn({ method: "POST" })

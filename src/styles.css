@@ -516,6 +516,10 @@
 .draggable-marquee { cursor: grab; touch-action: pan-y; }
 .draggable-marquee[data-dragging="true"] { cursor: grabbing; user-select: none; }
 .draggable-marquee:focus-within > div { animation-play-state: paused; }
+.public-site.is-home .home-tour-card {
+  border-radius: 8px;
+  box-shadow: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .class-marquee-track { animation: none !important; }
   .class-marquee { overflow-x: auto; }

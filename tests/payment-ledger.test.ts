@@ -5,10 +5,22 @@ import { issueCancellationRefund } from "@/lib/cancellation-refunds.server";
 import { settleAmendmentPayment } from "@/lib/amendment-settlement.server";
 
 /** Stateful in-memory Supabase fake: tables of rows, filters applied for real. */
-function memoryDb(tables: Record<string, any[]>) {
+function memoryDb(tables: Record<string, any[]>, fail?: (table: string, operation: string) => boolean) {
   let seq = 0;
   const db: any = {
     tables,
+    rpc: async (name: string, args: any) => {
+      if (name !== "record_cancellation_refund") throw new Error(`Unexpected RPC ${name}`);
+      if (fail?.("payments", "update")) return { error: { message: "temporary write failure" } };
+      const payment = tables["payments"]?.find((p) => p.id === args._payment_id);
+      if (!payment) throw new Error("Missing payment");
+      const logs = tables["activity_logs"] ??= [];
+      if (logs.some((r) => r.diff.refund_id === args._refund_id)) return { error: null };
+      const refunded = Math.max(Number(payment.refunded_amount ?? 0), args._refunded_total_pence / 100);
+      Object.assign(payment, { refunded_amount: refunded, status: refunded >= payment.amount ? "refunded" : "partial" });
+      logs.push({ action: "cancellation_refund_issued", entity_id: args._booking_id, diff: { request_id: args._request_id, payment_id: args._payment_id, refund_id: args._refund_id, pence: args._pence, refunded_total_pence: args._refunded_total_pence } });
+      return { error: null };
+    },
     from(table: string) {
       tables[table] ??= [];
       const filters: Array<(r: any) => boolean> = [];
@@ -17,6 +29,7 @@ function memoryDb(tables: Record<string, any[]>) {
       let range: [number, number] | null = null;
       const rows = () => tables[table].filter((r) => filters.every((f) => f(r)));
       const run = () => {
+        if (fail?.(table, op)) return { data: [], error: { message: "temporary read/write failure" } };
         if (op === "update") {
           const hit = rows();
           hit.forEach((r) => Object.assign(r, patch));
@@ -38,7 +51,7 @@ function memoryDb(tables: Record<string, any[]>) {
           return Promise.resolve({ error: null });
         },
         upsert: (p: any) => { tables[table].push({ id: `${table}-${++seq}`, ...p }); return Promise.resolve({ error: null }); },
-        maybeSingle: () => { const r = run(); return Promise.resolve({ data: r.data[0] ?? null, error: null }); },
+        maybeSingle: () => { const r = run(); return Promise.resolve({ data: r.data[0] ?? null, error: r.error }); },
         then: (res: any, rej: any) => Promise.resolve(run()).then(res, rej),
       };
       return b;
@@ -114,6 +127,32 @@ describe("P01 — replaying a refunded checkout session", () => {
 });
 
 describe("P02 — cancellation refunds over several card charges", () => {
+  it("retries an atomic record failure with the same provider key and records £20 once", async () => {
+    let failed = false;
+    const db = memoryDb({ bookings: [booking({ price: 100 })], payments: [card("a", 100)], activity_logs: [] }, (table, op) => {
+      if (table === "payments" && op === "update" && !failed) { failed = true; return true; }
+      return false;
+    });
+    const keys = new Set<string>();
+    const create = vi.fn(async (_args: any, options: any) => { keys.add(options.idempotencyKey); return { id: "re_once" }; });
+    const opts = { db, requestId: "r1", bookingId: "b1", refundPence: 2000, actorId: "u", stripeFor: () => ({ refunds: { create } }) };
+    await expect(issueCancellationRefund(opts)).rejects.toThrow(/Retry to finish recording/);
+    expect(db.tables.activity_logs).toHaveLength(0);
+    expect(db.tables.payments[0].refunded_amount).toBe(0);
+    await issueCancellationRefund(opts);
+    expect(keys.size).toBe(1);
+    expect(db.tables.payments[0].refunded_amount).toBe(20);
+    expect(db.tables.activity_logs).toHaveLength(1);
+  });
+
+  it("repairs a legacy logged refund using the processor total without another refund", async () => {
+    const db = memoryDb({ bookings: [booking({ price: 100 })], payments: [card("a", 100)], activity_logs: [{ action: "cancellation_refund_issued", entity_id: "b1", diff: { request_id: "r1", payment_id: "a", refund_id: "re_old", pence: 2000 } }] });
+    const create = vi.fn();
+    await issueCancellationRefund({ db, requestId: "r1", bookingId: "b1", refundPence: 2000, actorId: "u", stripeFor: () => ({ refunds: { create }, paymentIntents: { retrieve: async () => ({ latest_charge: { amount_refunded: 2000 } }) } }) });
+    expect(create).not.toHaveBeenCalled();
+    expect(db.tables.payments[0].refunded_amount).toBe(20);
+    expect(db.tables.bookings[0].payment_status).toBe("partial");
+  });
   const stripe = () => {
     const create = vi.fn(async (args: any) => ({ id: `re_${args.payment_intent}_${args.amount}` }));
     return { create, stripeFor: () => ({ refunds: { create } }) };
@@ -164,6 +203,25 @@ describe("P02 — cancellation refunds over several card charges", () => {
 });
 
 describe("P03 — applying a change request does not invent payment", () => {
+  it("records the saved £10 top-up when the latest fare change is minus £10", async () => {
+    const db = memoryDb({ bookings: [booking({ price: 110, payment_status: "partial" })], payments: [card("a", 100)], booking_amendments: [{ id: "x", booking_id: "b1", delta: -10, top_up_due: 10, top_up_paid_at: null }] });
+    const res = await settleAmendmentPayment({ db, amendmentId: "x", markPaid: true, actorId: "u" });
+    expect(res.recordedPence).toBe(1000);
+    expect(db.tables.bookings[0].payment_status).toBe("paid");
+  });
+
+  it("a failed balance read releases the claim and permits exactly one retry", async () => {
+    let failed = false;
+    const db = memoryDb({ bookings: [booking({ price: 120, payment_status: "partial" })], payments: [card("a", 100)], booking_amendments: [{ id: "x", booking_id: "b1", delta: 20, top_up_due: 20, top_up_paid_at: null }] }, (table, op) => {
+      if (table === "payments" && op === "select" && !failed) { failed = true; return true; }
+      return false;
+    });
+    await expect(settleAmendmentPayment({ db, amendmentId: "x", markPaid: true, actorId: "u" })).rejects.toThrow(/balance/);
+    expect(db.tables.booking_amendments[0].top_up_paid_at).toBeNull();
+    expect((await settleAmendmentPayment({ db, amendmentId: "x", markPaid: true, actorId: "u" })).recordedPence).toBe(2000);
+    await settleAmendmentPayment({ db, amendmentId: "x", markPaid: true, actorId: "u" });
+    expect(db.tables.payments).toHaveLength(2);
+  });
   it("marking an old amendment paid keeps a newer top-up due", async () => {
     // Fare £150 after two amendments: £85 original paid; old +£35 marked paid by staff; newer +£30 still due.
     const db = memoryDb({

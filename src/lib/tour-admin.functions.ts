@@ -112,9 +112,11 @@ export const setTourEnquiryPrice = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (upd.error) throw new Error(upd.error.message);
 
+    const { reconcileBookingPaymentStatus } = await import("@/lib/stripe-payments.server");
+    const paymentStatus = await reconcileBookingPaymentStatus(supabaseAdmin, data.id);
     // Unpaid enquiries move to "awaiting payment"; a paid tour keeps its status.
     let status = String(cur.data.status ?? "new");
-    if (cur.data.payment_status !== "paid" && status !== "cancelled" && status !== "rejected" && status !== "completed") {
+    if (paymentStatus !== "paid" && (status === "new" || status === "awaiting_payment")) {
       const rpc: any = await supabaseAdmin.rpc("set_booking_status", {
         _booking_id: data.id,
         _new_status: TOUR_QUOTED_STATUS,

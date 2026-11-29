@@ -19,7 +19,7 @@ export function TourCard({ tour, decorative = false }: { tour: PublicTourListIte
   const TourLink = decorative ? "div" : Link;
   const TourHeading = decorative ? "p" : "h3";
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-[var(--navy)]/8 transition-all shadow-raised hover:shadow-raised-hover">
+    <div className="home-tour-card group flex h-full flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-[var(--navy)]/8 transition-all shadow-raised hover:shadow-raised-hover">
       {/* Media — identical ratio on every card */}
       <TourLink
         to="/tours/$slug"

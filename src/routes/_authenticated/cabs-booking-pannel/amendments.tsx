@@ -25,6 +25,7 @@ import {
   BadgePoundSterling, ArrowUpRight, ArrowDownRight,
 } from "lucide-react";
 import { toast } from "sonner";
+import { amendmentTopUpDue } from "@/lib/amendment-money";
 
 const amendOpts = (view: string, q: string, page: number, pageSize: number) => queryOptions({
   queryKey: ["admin", "amendments", { view, q, page, pageSize }],
@@ -37,6 +38,10 @@ export const Route = createFileRoute("/_authenticated/cabs-booking-pannel/amendm
     meta: [
       { title: "Booking Changes — Cabslink Admin" },
       { name: "description", content: "Cabslink staff console: booking change requests, top-up payments and refunds." },
+      { property: "og:title", content: "Booking Changes — Cabslink Admin" },
+      { property: "og:description", content: "Cabslink staff console: booking change requests, top-up payments and refunds." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
 
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -66,7 +71,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 const money = (v: unknown) => (v == null ? "—" : `£${Number(v).toFixed(2)}`);
 const dt = (v: unknown) =>
-  v ? new Date(String(v)).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  v ? new Date(String(v)).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" }) : "—";
 
 const FIELD_LABELS: Record<string, string> = {
   pickupDate: "Pickup date",
@@ -207,7 +212,7 @@ function AmendmentsPage() {
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
-          <TabsList className="flex-wrap">
+          <TabsList className="h-auto flex-row flex-wrap justify-start">
             <TabsTrigger value="open">Needs action ({counts.open ?? 0})</TabsTrigger>
             {STATUSES.map((s) => (
               <TabsTrigger key={s} value={s}>{STATUS_LABELS[s]} ({counts[s] ?? 0})</TabsTrigger>
@@ -260,8 +265,10 @@ function AmendmentsPage() {
                     <td className="px-4 py-3">
                       <div className="text-xs">{money(r.old_price)} → <span className="font-semibold">{money(r.new_price)}</span></div>
                       <div className={`text-xs font-medium ${delta > 0 ? "text-warning" : delta < 0 ? "text-info" : "text-muted-foreground"}`}>
-                        {delta > 0 ? `+${money(delta)} to collect` : delta < 0 ? `${money(Math.abs(delta))} to refund` : "No change"}
+                        {delta > 0 ? `Fare increased by ${money(delta)}` : delta < 0 ? `Fare reduced by ${money(Math.abs(delta))}` : "No fare change"}
                       </div>
+                      {r.status === "pending_payment" && <div className="mt-1 text-xs">Top-up due: {money(amendmentTopUpDue(r))}</div>}
+                      {r.status === "awaiting_refund" && <div className="mt-1 text-xs">Refund due: {money(r.refund_amount)}</div>}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{dt(r.created_at)}</td>
                     <td className="px-4 py-3">
@@ -336,6 +343,7 @@ function AmendmentsPage() {
                   <Fact label="Fare before" value={money(active.old_price)} />
                   <Fact label="Fare now" value={money(active.new_price)} />
                   <Fact label="Difference" value={money(active.delta)} />
+                  {active.status === "pending_payment" && <Fact label="Top-up due" value={money(amendmentTopUpDue(active))} />}
                   <Fact label="Payment at request" value={active.payment_status_at_request ?? "—"} />
                   <Fact label="Requested" value={dt(active.created_at)} />
                   <Fact label="Top-up settled" value={dt(active.top_up_paid_at)} />
