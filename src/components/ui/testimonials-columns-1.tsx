@@ -27,7 +27,7 @@ export type TestimonialColumnItem = {
 };
 
 const CARD_CLASS =
-  "block w-full max-w-xs rounded-3xl border border-[var(--navy)]/10 bg-white p-8 shadow-[0_8px_24px_rgba(14,24,44,0.06)] transition-colors hover:border-[var(--gold)]";
+  "flex flex-col w-full max-w-xs rounded-3xl border border-[var(--navy)]/10 bg-white p-8 shadow-[0_8px_24px_rgba(14,24,44,0.06)] transition-colors hover:border-[var(--gold)]";
 
 /** One review card. `copy` marks the repeated loop copy (hidden from assistive tech). */
 export function TestimonialCard({ item, copy = false, className = "" }: { item: TestimonialColumnItem; copy?: boolean; className?: string }) {
@@ -35,7 +35,7 @@ export function TestimonialCard({ item, copy = false, className = "" }: { item: 
     <>
       {item.meta ? <div className="mb-4">{item.meta}</div> : null}
       <div className="text-sm leading-relaxed text-[var(--navy)]/75">{item.text}</div>
-      <div className="mt-5 flex items-center gap-3">
+      <div className="mt-auto flex items-center gap-3 pt-5">
         {item.image ? (
           <img width={40} height={40} src={item.image} alt={item.name} loading="lazy" className="h-10 w-10 rounded-full object-cover" />
         ) : (
