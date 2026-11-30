@@ -30,7 +30,11 @@ export function landingHead(path: keyof typeof LANDING_PAGES | string) {
           description: p.metaDescription,
           url,
           provider: { "@id": `${SITE}/#business` },
-          areaServed: { "@type": "Country", name: "Scotland" },
+          areaServed: [
+            { "@type": "City", name: "Edinburgh" },
+            { "@type": "Country", name: "Scotland" },
+            { "@type": "Country", name: "United Kingdom" },
+          ],
         }),
       },
       { type: "application/ld+json", children: safeJsonLd(faqSchema(p.faqs)) },

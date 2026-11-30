@@ -3,12 +3,12 @@ import { parseServiceCopy, mergeFaqs } from "@/lib/service-copy";
 import { SPORTS_SERVICE_COPY } from "@/content/sports-service-copy";
 
 describe("sports service copy", () => {
-  it("parses golf copy into sections, H3s, bullets and 8 FAQs", () => {
+  it("parses golf copy into sections, H3s, bullets and 7 FAQs", () => {
     const c = parseServiceCopy(SPORTS_SERVICE_COPY["/golf-transfers"]);
     expect(c.sections.map((s) => s.title)[0]).toBe("Golf transfers from Edinburgh and Glasgow airports");
     expect(c.sections).toHaveLength(6);
     expect(c.faqTitle).toBe("Golf transfer FAQs");
-    expect(c.faqs).toHaveLength(8);
+    expect(c.faqs).toHaveLength(7); // St Andrews distance FAQ lives on the St Andrews page
     expect(c.sections[1].blocks.filter((b) => b.kind === "h3")).toHaveLength(5);
     const inc = c.sections.find((s) => s.title === "What's included")!;
     expect(inc.blocks[0]).toEqual(expect.objectContaining({ kind: "ul" }));

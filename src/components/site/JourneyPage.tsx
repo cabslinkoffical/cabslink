@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Car, Check, Clock, MapPin, Phone, Route as RouteIcon } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { SectionHeader } from "@/components/site/PageHero";
+import { MainEdinburghAirportLink } from "@/components/site/EdinburghAirportLinks";
 import { LocalPageHero } from "@/components/site/LocalPageHero";
 import { LabelRouteMap } from "@/components/site/LabelRouteMap";
 import { defaultLocalImage } from "@/lib/local-page";
@@ -79,6 +80,7 @@ export function JourneyPage({
           ],
         }}
       />
+      {c.slug === "edinburgh-airport-to-city-centre" && <MainEdinburghAirportLink />}
 
       <section className="section-y">
         <div className="container-x grid gap-12 lg:grid-cols-[1.2fr_1fr]">

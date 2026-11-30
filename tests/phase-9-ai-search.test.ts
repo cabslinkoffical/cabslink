@@ -9,7 +9,9 @@ describe("Phase 9 — AI search visibility", () => {
     (bot) => {
       const block = robots.split(/\n\n/).find((b) => b.startsWith(`User-agent: ${bot}\n`))!;
       expect(block).toContain("Allow: /");
-      for (const d of ["/cabs-booking-pannel", "/api/", "/booking/", "/book?"]) expect(block).toContain(`Disallow: ${d}`);
+      for (const d of ["/cabs-booking-pannel", "/api/", "/booking/", "/book/confirm"]) expect(block).toContain(`Disallow: ${d}`);
+      // Old /book?... URLs must stay crawlable so Google can read their noindex.
+      expect(block).not.toContain("Disallow: /book?");
     },
   );
   it("llms.txt route exists and reads from the database", () => {

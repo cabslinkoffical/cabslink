@@ -1,6 +1,7 @@
 import { RelatedLinks } from "@/components/site/RelatedLinks";
 import { FACT_TEXT } from "@/lib/site-facts";
 import { normalizeHead } from "@/lib/seo/page-head";
+import { EdinburghAirportGuideLinks } from "@/components/site/EdinburghAirportLinks";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 import { Plane, MapPin, Clock, ShieldCheck, ArrowRight, Check } from "lucide-react";
@@ -151,6 +152,7 @@ function AirportPage() {
               : airportFaqFor(data.page.path);
             return (
               <>
+                {cmsAirportKey === "edinburgh-airport" ? <EdinburghAirportGuideLinks /> : null}
                 {guide ? <PlaceGuideBlock guide={guide} fares={data.guideFares} /> : null}
                 <FaqBand items={faqs} />
               </>
@@ -218,6 +220,8 @@ function AirportPage() {
           details: features.map((f) => ({ icon: f.icon, value: f.title, note: f.desc })),
         }}
       />
+
+      {airport.slug === "edinburgh-airport" && <EdinburghAirportGuideLinks />}
 
       {/* How it works */}
       <section className="section-y bg-[var(--surface-2)]">

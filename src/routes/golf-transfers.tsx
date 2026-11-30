@@ -45,6 +45,7 @@ const content: SportsServiceContent = {
   },
   faqs: allFaqs,
   copy,
+  specificPage: { lead: "Heading to the Old Course or Kingsbarns? Timings, bag space and multi-course plans are on our", label: "St Andrews golf transfers page", to: "/st-andrews-golf-transfers" },
 };
 
 export const Route = createFileRoute("/golf-transfers")({

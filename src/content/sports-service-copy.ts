@@ -9,7 +9,7 @@ Most golf trips to Scotland start at Edinburgh Airport or Glasgow Airport, and t
 
 ## Golf courses we drive to
 ### St Andrews
-The Old Course, the New, the Jubilee, the Castle Course and Kingsbarns are all about an hour from Edinburgh Airport over the Queensferry Crossing, and a little longer from the city centre. If you're entering the Old Course ballot, we keep the plan flexible and confirm the pickup once you know your tee time.
+The Old Course, the New, the Jubilee, the Castle Course and Kingsbarns are in the Kingdom of Fife, across the Queensferry Crossing from Edinburgh. If you're entering the Old Course ballot, we keep the plan flexible and confirm the pickup once you know your tee time.
 ### Carnoustie
 Around an hour and a quarter from Edinburgh Airport, and easy to combine with St Andrews on a Fife and Angus trip.
 ### Gleneagles
@@ -38,8 +38,6 @@ We drive golf societies, clubs and corporate groups to courses across Scotland. 
 ## Golf transfer FAQs
 Q: Do golf bags cost extra?
 A: No. Golf bags are included in the price. We just need to know how many there are so we send a vehicle with enough room.
-Q: How far is St Andrews from Edinburgh Airport?
-A: About an hour by road over the Queensferry Crossing, depending on traffic.
 Q: Can you take us to two courses on the same day?
 A: Yes. Give us your tee times and we'll plan the pickups so you have time to eat and get ready between rounds.
 Q: Will the driver wait while we play?

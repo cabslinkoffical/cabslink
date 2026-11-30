@@ -9,9 +9,9 @@ export const SITE_ORIGIN = "https://cabslink.com";
 /** Site-wide social preview image (1200x630) used when a page has no image of its own. */
 export const DEFAULT_OG_IMAGE = "https://cabslink.com/og-image.jpg";
 
-export const DEFAULT_TITLE = "Edinburgh Airport Transfers & Private Tours | Cabslink";
+export const DEFAULT_TITLE = "UK Airport Transfers, Chauffeurs & Private Tours | Cabslink";
 export const DEFAULT_DESCRIPTION =
-  "Fixed-price Edinburgh Airport transfers, private tours and UK private hire with Cabslink. Meet and greet, flight tracking and secure card payment by Stripe.";
+  "Fixed-price airport transfers, chauffeur cars and private tours across the UK, from our base in Edinburgh. Flight tracking, meet & greet and 24/7 dispatch.";
 
 export type PageHeadInput = {
   title: string;

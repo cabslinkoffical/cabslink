@@ -69,11 +69,13 @@ const HERO_VEHICLE_SIZES = "(max-width: 1024px) 92vw, 960px";
 export const Route = createFileRoute("/")({
   head: () => normalizeHead({
     meta: [
-      { title: "Edinburgh Airport Transfers & Private Tours | Cabslink" },
-      { name: "description", content: "Fixed-price UK airport transfers, private tours and executive travel with Cabslink. Flight tracking, meet & greet and 24/7 dispatch." },
-      { property: "og:title", content: "Edinburgh Airport Transfers & Private Tours | Cabslink" },
-      { property: "og:description", content: "Fixed-price UK airport transfers, private tours and executive travel with Cabslink. Flight tracking, meet & greet and 24/7 dispatch." },
+      { title: "UK Airport Transfers, Chauffeurs & Private Tours | Cabslink" },
+      { name: "description", content: "Fixed-price airport transfers, chauffeur cars and private tours across the UK, from our base in Edinburgh. Flight tracking, meet & greet and 24/7 dispatch." },
+      { property: "og:title", content: "UK Airport Transfers, Chauffeurs & Private Tours | Cabslink" },
+      { property: "og:description", content: "Fixed-price airport transfers, chauffeur cars and private tours across the UK, from our base in Edinburgh. Flight tracking, meet & greet and 24/7 dispatch." },
       { property: "og:url", content: "https://cabslink.com/" },
+      { name: "twitter:title", content: "UK Airport Transfers, Chauffeurs & Private Tours | Cabslink" },
+      { name: "twitter:description", content: "Fixed-price airport transfers, chauffeur cars and private tours across the UK, from our base in Edinburgh. Flight tracking, meet & greet and 24/7 dispatch." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: "https://cabslink.com/og-image.jpg" },
@@ -144,12 +146,12 @@ const trustStats = [
 
 
 const serviceTiles = [
-  { name: "Airport Transfers", kicker: "Most booked", desc: "Flight-tracked pickups at every UK airport, with optional meet & greet.", image: HOME_SERVICE_IMAGES.airport, portrait: HOME_SERVICE_PORTRAITS.airport, to: "/airport-transfers", icon: Plane },
-  { name: "Private Tours", kicker: "Signature", desc: "Driver-led days across Scotland, entirely at your pace.", image: HOME_SERVICE_IMAGES.tours, portrait: HOME_SERVICE_PORTRAITS.tours, to: "/tours", icon: Gem },
-  { name: "Cruise Ports", kicker: "Embarkation", desc: "Timed port transfers with room for every case and trunk.", image: HOME_SERVICE_IMAGES.cruise, portrait: HOME_SERVICE_PORTRAITS.cruise, to: "/cruise-transfers", icon: Compass },
-  { name: "Rail Stations", kicker: "City to city", desc: "Kerbside pickups at UK terminals, timed to your train.", image: HOME_SERVICE_IMAGES.station, portrait: HOME_SERVICE_PORTRAITS.station, to: "/stations", icon: RouteIcon },
-  { name: "Corporate Travel", kicker: "Business", desc: "Account-managed journeys with invoicing and priority support.", image: HOME_SERVICE_IMAGES.corporate, portrait: HOME_SERVICE_PORTRAITS.corporate, to: "/corporate-travel", icon: Building2 },
-  { name: "Group Travel", kicker: "Groups", desc: "MPVs and eight-seater vans planned as a single job.", image: HOME_SERVICE_IMAGES.group, portrait: HOME_SERVICE_PORTRAITS.group, to: "/group-transfers", icon: Users },
+  { name: "Airport Transfers", kicker: "Most booked", desc: "Flight-tracked pickups at every UK airport, with optional meet & greet.", image: HOME_SERVICE_IMAGES.airport, portrait: HOME_SERVICE_PORTRAITS.airport, alt: "Airport transfer pickup with Cabslink", to: "/airport-transfers", icon: Plane },
+  { name: "Private Tours", kicker: "Signature", desc: "Driver-led days across Scotland, entirely at your pace.", image: HOME_SERVICE_IMAGES.tours, portrait: HOME_SERVICE_PORTRAITS.tours, alt: "Private day tour of Scotland with Cabslink", to: "/tours", icon: Gem },
+  { name: "Cruise Ports", kicker: "Embarkation", desc: "Timed port transfers with room for every case and trunk.", image: HOME_SERVICE_IMAGES.cruise, portrait: HOME_SERVICE_PORTRAITS.cruise, alt: "Cruise port transfer", to: "/cruise-transfers", icon: Compass },
+  { name: "Rail Stations", kicker: "City to city", desc: "Kerbside pickups at UK terminals, timed to your train.", image: HOME_SERVICE_IMAGES.station, portrait: HOME_SERVICE_PORTRAITS.station, alt: "Train station transfer", to: "/stations", icon: RouteIcon },
+  { name: "Corporate Travel", kicker: "Business", desc: "Account-managed journeys with invoicing and priority support.", image: HOME_SERVICE_IMAGES.corporate, portrait: HOME_SERVICE_PORTRAITS.corporate, alt: "Corporate chauffeur travel", to: "/corporate-travel", icon: Building2 },
+  { name: "Group Travel", kicker: "Groups", desc: "MPVs and eight-seater vans planned as a single job.", image: HOME_SERVICE_IMAGES.group, portrait: HOME_SERVICE_PORTRAITS.group, alt: "Group minibus transfer", to: "/group-transfers", icon: Users },
 ];
 
 
@@ -267,6 +269,9 @@ function HomePage() {
               Airport Transfers{" "}
               <span className="text-gold">&amp; UK Private Hire.</span>
             </h1>
+            <p className="home-hero-base mt-3 text-sm font-semibold tracking-normal text-gold sm:text-base">
+              Based in Edinburgh, serving the whole UK.
+            </p>
             <p className="home-hero-description text-navy-foreground/75">
               Fixed-price private transfers, private tours and executive travel across the UK. Flight tracked, optional meet &amp; greet, 24/7 dispatch — the calm way to travel.
             </p>
@@ -348,6 +353,8 @@ function HomePage() {
 
       {/* SERVICES */}
       <ServicesShowcase />
+
+      <HomeAirportLinks />
 
       {/* VEHICLE CLASSES */}
       <FleetClassesSection />
@@ -910,7 +917,7 @@ function ServicesShowcase() {
                     src={t.portrait.src}
                     srcSet={t.portrait.srcSet}
                     sizes="(min-width: 1024px) 480px, 0px"
-                    alt={i === active ? `${t.name} by Cabslink` : ""}
+                    alt={t.alt}
                     aria-hidden={i !== active}
                     width={t.portrait.width}
                     height={t.portrait.height}
@@ -927,5 +934,56 @@ function ServicesShowcase() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Edinburgh first (home base), then Scotland, then England and Wales. */
+const HOME_AIRPORTS: { slug: string; name: string }[] = [
+  { slug: "edinburgh-airport", name: "Edinburgh Airport" },
+  { slug: "glasgow-airport", name: "Glasgow" },
+  { slug: "aberdeen-airport", name: "Aberdeen" },
+  { slug: "inverness-airport", name: "Inverness" },
+  { slug: "heathrow-airport", name: "Heathrow" },
+  { slug: "gatwick-airport", name: "Gatwick" },
+  { slug: "manchester-airport", name: "Manchester" },
+  { slug: "birmingham-airport", name: "Birmingham" },
+  { slug: "bristol-airport", name: "Bristol" },
+  { slug: "london-city-airport", name: "London City" },
+  { slug: "luton-airport", name: "Luton" },
+  { slug: "stansted-airport", name: "Stansted" },
+  { slug: "southampton-airport", name: "Southampton" },
+  { slug: "leeds-bradford-airport", name: "Leeds Bradford" },
+  { slug: "newcastle-airport", name: "Newcastle" },
+  { slug: "cardiff-airport", name: "Cardiff" },
+];
+
+function HomeAirportLinks() {
+  return (
+    <div role="region" aria-labelledby="home-airports-title" className="bg-background pb-14 md:pb-20">
+      <div className="container-x">
+        <div className="border-t border-border pt-10">
+          <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-normal text-gold-ink">
+            <span aria-hidden="true" className="h-px w-8 bg-gold" /> Airports we serve
+          </p>
+          <h2 id="home-airports-title" className="mt-3 font-display text-2xl font-semibold tracking-normal text-foreground md:text-3xl">
+            Airport transfers across the UK
+          </h2>
+          <ul className="mt-6 flex flex-wrap gap-2.5">
+            {HOME_AIRPORTS.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  to="/airports/$iata"
+                  params={{ iata: a.slug }}
+                  className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-gold hover:text-gold-ink"
+                >
+                  <Plane className="size-3.5 text-gold-ink" aria-hidden="true" />
+                  {a.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
   );
 }

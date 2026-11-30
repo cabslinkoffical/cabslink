@@ -11,7 +11,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: ChatGPT-User
 Disallow: /*?utm_
@@ -24,7 +23,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: GPTBot
 Disallow: /*?utm_
@@ -37,7 +35,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: ClaudeBot
 Disallow: /*?utm_
@@ -50,7 +47,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: Claude-User
 Disallow: /*?utm_
@@ -63,7 +59,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: PerplexityBot
 Disallow: /*?utm_
@@ -76,7 +71,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: Google-Extended
 Disallow: /*?utm_
@@ -89,7 +83,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: Applebot-Extended
 Disallow: /*?utm_
@@ -102,7 +95,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: Bingbot
 Disallow: /*?utm_
@@ -115,7 +107,6 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 User-agent: *
 Disallow: /*?utm_
@@ -128,6 +119,5 @@ Disallow: /auth$
 Disallow: /api/
 Disallow: /booking/
 Disallow: /book/confirm
-Disallow: /book?
 
 Sitemap: https://cabslink.com/sitemap.xml

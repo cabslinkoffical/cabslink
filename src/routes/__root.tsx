@@ -11,6 +11,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 
+import urbanistLatin from "@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2?url";
+import epilogueLatin from "@fontsource-variable/epilogue/files/epilogue-latin-wght-normal.woff2?url";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { recordRedirectHit, resolvePublicRedirect } from "../lib/seo-public.functions";
@@ -147,6 +149,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [{ type: "application/ld+json", children: safeJsonLd(businessGraph()) }],
     links: [
+      // Hero wordmark/headings (LCP) and body text fonts load first; both use font-display: swap.
+      { rel: "preload", as: "font", type: "font/woff2", href: urbanistLatin, crossOrigin: "anonymous", fetchPriority: "high" },
+      { rel: "preload", as: "font", type: "font/woff2", href: epilogueLatin, crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },

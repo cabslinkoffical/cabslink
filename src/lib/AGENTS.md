@@ -5,3 +5,4 @@
 - Legacy customer endpoints reuse loadCustomers and adapt its result, so older callers stay compatible without a second customer aggregation path.
 - Airport AI advice reads only the public vehicle catalogue, validates model choices with vehicle-capacity, and hands unconfirmed text to existing booking; no model-generated fares, dates, reservations or private customer reads.
 - Amendment settlement uses its saved ledger-based top-up, releases failed pre-insert claims and closes status only after settlement; cancellation refund records commit with their audit in one server-only routine to make retries safe.
+- Public vehicle-class photos go through permanentVehicleImage, swapping expiring signed storage links for permanent CDN copies, so search engines keep them.

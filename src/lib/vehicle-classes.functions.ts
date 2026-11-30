@@ -1,3 +1,4 @@
+import { permanentVehicleImage } from "./vehicle-image-permanent";
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -73,7 +74,7 @@ export const listPublicVehicleClasses = createServerFn({ method: "GET" }).handle
       id: k.id,
       name: k.name,
       slug: k.slug,
-      hero_image: k.hero_image ?? (k.pricing_vehicle_id ? vehImg.get(k.pricing_vehicle_id) ?? null : null),
+      hero_image: permanentVehicleImage(k.hero_image ?? (k.pricing_vehicle_id ? vehImg.get(k.pricing_vehicle_id) ?? null : null)),
       short_description: k.short_description,
       long_description: k.long_description,
       passengers: k.passengers,

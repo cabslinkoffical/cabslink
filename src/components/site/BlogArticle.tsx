@@ -48,7 +48,12 @@ export function BlogArticle({ post, related }: { post: BlogPostFull; related: Bl
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-[var(--navy-foreground)]/70">
               {post.author && (
                 <span className="inline-flex items-center gap-2">
-                  <User className="size-4" /> {post.author.name}
+                  <User className="size-4" />{" "}
+                  {post.author.slug === "cabslink-team" ? (
+                    <Link to="/about" className="underline-offset-4 hover:text-gold hover:underline">{post.author.name}</Link>
+                  ) : (
+                    post.author.name
+                  )}
                 </span>
               )}
               {publishedDate && (

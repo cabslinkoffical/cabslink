@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { normalizeHead } from "@/lib/seo/page-head";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { MainEdinburghAirportLink } from "@/components/site/EdinburghAirportLinks";
 import { PageHero } from "@/components/site/PageHero";
 import { PageBand, FaqBand } from "@/components/site/PageBand";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ function PricesPage() {
         subtitle="Starting prices for popular destinations from Edinburgh Airport, per vehicle and fixed before you pay."
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Edinburgh Airport taxi prices" }]}
       />
+      <MainEdinburghAirportLink />
       <PageBand eyebrow="Prices" title="Popular routes from Edinburgh Airport" subtitle="Prices come from our live booking system for the smallest suitable vehicle. Larger vehicles cost more; your exact price is shown when you enter your journey.">
         <div className="mb-6 space-y-3 text-sm leading-relaxed text-muted-foreground">
           <p className="font-semibold text-foreground">{cityCentre?.from != null

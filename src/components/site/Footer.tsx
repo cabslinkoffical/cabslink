@@ -31,6 +31,19 @@ const links = [
   { to: "/book", label: "Book Now" },
 ];
 
+/** Main booking pages, so footer links favour them over policy pages. */
+const popular = [
+  { to: "/airports/$iata", params: { iata: "edinburgh-airport" }, label: "Edinburgh Airport transfers" },
+  { to: "/airports/$iata", params: { iata: "glasgow-airport" }, label: "Glasgow Airport transfers" },
+  { to: "/airports/$iata", params: { iata: "heathrow-airport" }, label: "Heathrow transfers" },
+  { to: "/edinburgh-chauffeur", label: "Edinburgh chauffeur" },
+  { to: "/private-hire", label: "Private hire" },
+  { to: "/tours", label: "Private tours of Scotland" },
+  { to: "/corporate-travel", label: "Corporate travel" },
+  { to: "/minibus-hire", label: "Minibus hire" },
+  { to: "/golf-transfers", label: "Golf transfers" },
+] as const;
+
 const legal = [
   { to: "/privacy", label: "Privacy Policy" },
   { to: "/terms", label: "Terms & Conditions" },
@@ -45,7 +58,7 @@ export function Footer() {
   return (
     <footer className="navy-scene">
 
-      <div className="container-x pt-14 pb-16 grid gap-12 md:grid-cols-2 lg:grid-cols-4">
+      <div className="container-x pt-14 pb-16 grid gap-12 md:grid-cols-2 lg:grid-cols-5">
 
         <div>
           <Logo variant="gold" priority={false} />
@@ -63,6 +76,14 @@ export function Footer() {
               ) : (
                 <Link to={l.to} className="inline-flex min-h-11 items-center hover:text-[var(--gold)] md:min-h-0">{l.label}</Link>
               )}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--gold)]">Popular</h3>
+          <ul className="mt-5 space-y-1 text-sm text-navy-foreground/75 md:space-y-3">
+            {popular.map((p) => (
+              <li key={p.label}><Link to={p.to} params={"params" in p ? p.params : undefined} className="inline-flex min-h-11 items-center hover:text-[var(--gold)] md:min-h-0">{p.label}</Link></li>
             ))}
           </ul>
         </div>

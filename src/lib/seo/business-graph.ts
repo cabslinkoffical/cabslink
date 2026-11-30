@@ -12,10 +12,15 @@ export const BUSINESS_ID = "https://cabslink.com/#business";
 export const WEBSITE_ID = "https://cabslink.com/#website";
 export const SHARE_IMAGE = "https://cabslink.com/og-image.jpg";
 
+/** Article author for team bylines: the organisation, linked to the About page. */
+export const TEAM_AUTHOR = { "@type": "Organization", name: "Cabslink", url: "https://cabslink.com/about" } as const;
+
 export function businessGraph(opts: { googleBusinessProfileUrl?: string | null } = {}) {
   const sameAs = [
     "https://www.trustpilot.com/review/cabslink.com",
     ...Object.values(SITE.social),
+    "https://uk.pinterest.com/cabslink/",
+    "https://x.com/Cabslink_",
     ...(opts.googleBusinessProfileUrl ? [opts.googleBusinessProfileUrl] : []),
   ];
   return {
@@ -40,7 +45,8 @@ export function businessGraph(opts: { googleBusinessProfileUrl?: string | null }
           postalCode: SITE.addressParts.postalCode,
           addressCountry: SITE.addressParts.country,
         },
-        // TODO(owner): geo coordinates of the registered office — not supplied, so omitted.
+        // 263a Leith Walk, EH6 8NY (owner-supplied, Nov 2026).
+        geo: { "@type": "GeoCoordinates", latitude: 55.9672, longitude: -3.1762 },
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -48,13 +54,18 @@ export function businessGraph(opts: { googleBusinessProfileUrl?: string | null }
           closes: "23:59",
         },
         priceRange: "££",
-        areaServed: { "@type": "Country", name: "Scotland" },
+        areaServed: [
+          { "@type": "City", name: "Edinburgh" },
+          { "@type": "Country", name: "Scotland" },
+          { "@type": "Country", name: "United Kingdom" },
+        ],
         sameAs,
       },
       {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
         name: SITE.name,
+        alternateName: ["Cabs Link", "cabslink.com"],
         url: SITE.url,
         inLanguage: "en-GB",
         publisher: { "@id": BUSINESS_ID },

@@ -12,6 +12,7 @@
  *    combination page is always `{service.localPattern}` with the destination
  *    slug substituted.
  */
+import { AIRPORT_PAGE_REDIRECTS, finalPath } from "@/lib/seo/airport-consolidation";
 import { getService, serviceLocationPath } from "@/lib/seo/service-registry";
 import { FACT_TEXT } from "@/lib/site-facts";
 
@@ -423,19 +424,31 @@ export function publishedCombinations(): { serviceId: string; locationSlug: stri
       const path = serviceLocationPath(serviceId, locationSlug);
       return path ? { serviceId, locationSlug, path } : null;
     })
+    .filter((v): v is { serviceId: string; locationSlug: string; path: string } => Boolean(v))
+    .filter((c) => !AIRPORT_PAGE_REDIRECTS[c.path]);
+}
+
+/** Every combination link target, with redirected pages resolved to their main page. */
+function linkedCombinations(): { serviceId: string; locationSlug: string; path: string }[] {
+  return Object.keys(COMBO_NOTES)
+    .map((key) => {
+      const [serviceId, locationSlug] = key.split(":") as [string, string];
+      const path = serviceLocationPath(serviceId, locationSlug);
+      return path ? { serviceId, locationSlug, path: finalPath(path) } : null;
+    })
     .filter((v): v is { serviceId: string; locationSlug: string; path: string } => Boolean(v));
 }
 
 /** Published local child paths for one service (used for internal linking). */
 export function localPagesForService(serviceId: string): { label: string; to: string }[] {
-  return publishedCombinations()
+  return linkedCombinations()
     .filter((c) => c.serviceId === serviceId)
     .map((c) => ({ label: LOCATION_FACTS[c.locationSlug]!.name, to: c.path }));
 }
 
 /** Published combination pages for one location (used for internal linking). */
 export function servicePagesForLocation(locationSlug: string): { label: string; to: string }[] {
-  return publishedCombinations()
+  return linkedCombinations()
     .filter((c) => c.locationSlug === locationSlug)
     .map((c) => ({ label: getService(c.serviceId)?.name ?? c.serviceId, to: c.path }));
 }
@@ -454,6 +467,7 @@ export function buildServiceLocation(
   const location = LOCATION_FACTS[locationSlug];
   const service = getService(serviceId);
   const canonicalPath = serviceLocationPath(serviceId, locationSlug);
+  if (AIRPORT_PAGE_REDIRECTS[canonicalPath ?? ""]) return null;
   if (!localNote || !angle || !location || !service || !canonicalPath) return null;
   // This approved editorial update applies only to the Glasgow private-hire page.
   const glasgowPrivateHire = key === "private-hire:glasgow";

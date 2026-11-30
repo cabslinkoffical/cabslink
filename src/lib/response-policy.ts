@@ -1,3 +1,4 @@
+import { AIRPORT_PAGE_REDIRECTS } from "@/lib/seo/airport-consolidation";
 import { isCacheablePageRequest } from "@/lib/html-edge-cache";
 
 /**
@@ -27,6 +28,7 @@ const STATIC_FILE = /\.(?:js|css|woff2?|ttf|otf|png|jpe?g|webp|avif|gif|svg|ico)
  * a single permanent hop to its live page on the real domain (owner-approved, Nov 2026).
  */
 export const LEGACY_REDIRECTS: Record<string, string> = {
+  ...AIRPORT_PAGE_REDIRECTS,
   "/about-us.php": "/about", "/about-us": "/about",
   "/fleet.php": "/fleet", "/services.php": "/services",
   "/contact-us.php": "/contact", "/contact-us": "/contact",

@@ -6,7 +6,7 @@ import { getBlogPost, type BlogPostFull, type BlogPostSummary } from "@/lib/blog
 import { BLOG_SEO_OVERRIDES } from "@/lib/seo/blog-seo";
 import { BlogArticle } from "@/components/site/BlogArticle";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { BUSINESS_ID } from "@/lib/seo/business-graph";
+import { BUSINESS_ID, TEAM_AUTHOR } from "@/lib/seo/business-graph";
 import { getRouteFares } from "@/lib/seo/route-fares.functions";
 import { resolveSearchSnippet } from "@/lib/seo/search-snippets.head";
 
@@ -67,7 +67,11 @@ export const Route = createFileRoute("/blog/$slug")({
       datePublished: p.published_at ?? undefined,
       dateModified: p.last_reviewed_at ?? p.published_at ?? undefined,
       mainEntityOfPage: url,
-      author: p.author ? { "@type": "Person", name: p.author.name } : undefined,
+      author: p.author
+        ? p.author.slug === "cabslink-team"
+          ? TEAM_AUTHOR
+          : { "@type": "Person", name: p.author.name }
+        : undefined,
       publisher: { "@id": BUSINESS_ID },
       articleSection: p.category?.name,
       keywords: p.tags.map((t) => t.name).join(", ") || undefined,

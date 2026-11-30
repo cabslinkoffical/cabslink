@@ -254,7 +254,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
       { label: "Golf transfers in Scotland", to: "/golf-transfers" },
     ],
     faqs: [
-      { q: "Is there room for golf clubs?", a: "Yes. Tell us how many golf bags you have when you book and choose a vehicle with enough boot space." },
+      { q: "Which vehicle suits four golfers heading to St Andrews?", a: "For four golfers with full bags and cases, an MPV or the Eight-Seater Van is usually the comfortable choice. Tell us how many golf bags you have when you book." },
       { q: "How long is the drive from Edinburgh Airport to St Andrews?", a: "About 48 miles, roughly 80 minutes once bags are loaded." },
       PRICE_FAQ,
     ],

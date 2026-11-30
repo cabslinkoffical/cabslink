@@ -47,7 +47,7 @@ describe("Phase 5 — page head builder", () => {
   });
 
   it("default title and 150–160 character description", () => {
-    expect(DEFAULT_TITLE).toBe("Edinburgh Airport Transfers & Private Tours | Cabslink");
+    expect(DEFAULT_TITLE).toBe("UK Airport Transfers, Chauffeurs & Private Tours | Cabslink");
     expect(DEFAULT_DESCRIPTION.length).toBeGreaterThanOrEqual(150);
     expect(DEFAULT_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });

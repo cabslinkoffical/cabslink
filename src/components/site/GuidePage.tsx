@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Bus, Car, Clock, Info, MapPin, Ruler, Ticket } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
+import { MainEdinburghAirportLink } from "@/components/site/EdinburghAirportLinks";
 import { PageHero, SectionHeader } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
 import { TransportComparison } from "@/components/seo/TransportComparison";
@@ -36,6 +37,7 @@ export function GuidePage({ guide: g }: { guide: GuideRecord }) {
           { label: g.cardTitle },
         ]}
       />
+      {g.slug === "edinburgh-airport-to-city-centre" && <MainEdinburghAirportLink />}
 
       <section className="section-y">
         <div className="container-x max-w-3xl space-y-5">

@@ -13,13 +13,13 @@
 - Install the query adapter's SSR readiness compatibility via a separate helper after query integration (keeps streaming and route type inference intact).
 - Destination hubs use the shared navy `PageHero`/`HubPage` language, while area directories and location pages use one navy-led editorial system so navigation remains consistent.
 - A–Z letter indexes stay noindex and excluded from sitemap output; robots restrictions cover every explicit crawler group, keeping directory crawl decisions consistent.
-- Region hubs and blog categories decide indexability through one shared rule each (src/lib/seo/region-content.ts, src/lib/blog-category-seo.ts) used by both the page head and the sitemap, so robots tags and sitemap entries never disagree.
+- Region hub and blog category indexability each come from one shared rule (src/lib/seo/region-content.ts, src/lib/blog-category-seo.ts) used by head and sitemap alike.
 - Primary review surfaces share Google review query options; the feed is one saved snapshot (google_reviews_snapshot, src/lib/google-reviews.server.ts) refreshed hourly by a token-protected scheduler route and by page reads when over an hour old, so every server instance shows the same newest reviews and Google outages fall back to the last saved copy, never invented scores or other-platform reviews.
 - Passenger count is optional in initial booking handoffs; transfer quotes require explicit passenger confirmation, and tour vehicle selection gates continuation on confirmation and capacity without changing server pricing validation.
 - Blog media and FAQ compatibility use shared browser-safe schemas in the editor and save validation, so legacy asset paths and question/answer records remain editable without losing text.
 - Blog publication accepts active non-empty individual or team bylines; biography/photo are optional, and the database guard is covered with transaction-local regression tests so existing authors are never replaced with invented identities.
 - seo_pages entity links resolve against public.destinations (name, display_name, type, slug, lat, lng — no hero image column); loadEntity in src/lib/seo-public.functions.ts is the only place that join happens.
-- Public page content stays inside SiteLayout before its footer; automated explore-link sections are removed rather than appended outside the layout to prevent duplicate closing content.
+- Public page content stays inside SiteLayout before its footer; no automated explore-link sections.
 - Related-pages links render inside page content through RelatedLinks and contextual PlaceGuideBlock links; server-side selection returns compact published-only results ranked by verified topics/themes, with self-links excluded and no duplicate tour sections.
 - Response policy does canonical origin/path normalization in one redirect and clones headers so redirects/errors keep security headers.
 - Public HTML caching bypasses session-bearing requests and private/session-setting responses, caps per-isolate memory by bytes and age, and schedules refreshes through the execution context so booking data is never shared.
@@ -55,3 +55,4 @@
 - Sitemap/IndexNow URLs: src/lib/sitemap-build.server.ts only (one source).
 - Premade lengths use automaticTourHours; day extras use priceDayExtras and the transfer catalogue, saved in the quote snapshot to keep checkout totals consistent.
 - DB photos: self-hosted /images/ paths, never signed URLs (expire).
+- Old /airport-transfers/{city} pages 301 to /airports/{slug} via src/lib/seo/airport-consolidation.ts only.

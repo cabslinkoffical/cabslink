@@ -20,6 +20,8 @@ export type SportsServiceContent = {
   faqs: { q: string; a: string }[];
   /** Owner copy sections shown below the intro, plus the FAQ heading. */
   copy?: ServiceCopy;
+  /** One contextual link to a more specific page, shown under the intro. */
+  specificPage?: { lead: string; label: string; to: "/st-andrews-golf-transfers" };
 };
 
 export function SportsServicePage({ content }: { content: SportsServiceContent }) {
@@ -71,6 +73,12 @@ export function SportsServicePage({ content }: { content: SportsServiceContent }
                 <Link to="/fleet">View vehicle classes</Link>
               </Button>
             </div>
+            {content.specificPage && (
+              <p className="mt-6 text-sm text-muted-foreground">
+                {content.specificPage.lead}{" "}
+                <Link to={content.specificPage.to} className="font-semibold text-gold-ink underline underline-offset-4">{content.specificPage.label}</Link>
+              </p>
+            )}
           </div>
         </div>
       </section>
