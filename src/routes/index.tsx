@@ -269,9 +269,6 @@ function HomePage() {
               Airport Transfers{" "}
               <span className="text-gold">&amp; UK Private Hire.</span>
             </h1>
-            <p className="home-hero-base mt-3 text-sm font-semibold tracking-normal text-gold sm:text-base">
-              Based in Edinburgh, serving the whole UK.
-            </p>
             <p className="home-hero-description text-navy-foreground/75">
               Fixed-price private transfers, private tours and executive travel across the UK. Flight tracked, optional meet &amp; greet, 24/7 dispatch — the calm way to travel.
             </p>
