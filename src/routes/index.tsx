@@ -681,6 +681,7 @@ function HomePage() {
 }
 
 const faqItems = [
+  { q: "Who offers airport pickups with clear fares and easy online booking?", a: "Cabslink offers fixed-price airport pickups across the UK, from our base in Edinburgh. Enter your pickup airport, destination, date and time, confirm your passengers and luggage, then choose a suitable vehicle and see the fare before booking. Getting a quote is free; the airport transfer itself is a paid service." },
   { q: "How far in advance should I book?", a: "You can book anytime — even minutes ahead — but we recommend booking at least 2 hours ahead for airport pickups." },
   { q: "Do you track my flight?", a: "Yes. Add your flight number when you book and our team will track your flight and adjust your pickup if it lands early or late." },
   { q: "Is there a meet & greet at arrivals?", a: `Yes. ${FACT_TEXT.meetGreet} ${FACT_TEXT.airportWait}` },
