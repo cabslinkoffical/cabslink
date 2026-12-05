@@ -54,6 +54,7 @@ import { BookingCardPayment } from "@/components/site/BookingCardPayment";
 import { BookingSummaryDisclosure } from "@/components/site/BookingSummaryDisclosure";
 import { useBookingStepScroll } from "@/components/site/useBookingStepScroll";
 import { fleetImageFor } from "@/assets/fleet";
+import { onlineCardPaymentsEnabled } from "@/lib/payment-mode";
 
 export const Route = createFileRoute("/book/")({
   // Return `q` only when it is actually present. Defaulting it to "" made the
@@ -233,7 +234,7 @@ function BookPage() {
   const [chosen, setChosen] = useState<QuoteCard | null>(null);
   const [qty, setQty] = useState<number>(1);
   const [policy, setPolicy] = useState<Policy>("standard");
-  const [payMethod, setPayMethod] = useState<"card" | "other">("card");
+  const [payMethod, setPayMethod] = useState<"card" | "other">(() => (onlineCardPaymentsEnabled() ? "card" : "other"));
   const [editOpen, setEditOpen] = useState(false);
   const [editReturnIntent, setEditReturnIntent] = useState(false);
   // Extras (all consolidated on step 3)
@@ -574,7 +575,8 @@ function BookPage() {
       const mergedStops = orderedSelected.length > 0
         ? tripStops.map((s) => ({ placeId: s.place_id, label: s.label, minutes: s.minutes, category: s.category ?? null }))
         : pre.stops.map((s) => ({ placeId: s.placeId, label: s.label, minutes: 0 }));
-      const paymentLabel = payMethod === "other" ? OFFLINE_PAYMENT_LABEL : "Card payment (online)";
+      const effectivePayMethod = onlineCardPaymentsEnabled() ? payMethod : "other";
+      const paymentLabel = effectivePayMethod === "other" ? OFFLINE_PAYMENT_LABEL : "Card payment (online)";
 
       const res = await bookFn({
         data: {
@@ -626,10 +628,10 @@ function BookPage() {
         value: grandTotal / 100,
         currency: "GBP",
         stops: mergedStops.length,
-        payment_method: payMethod === "other" ? "offline" : "card",
+        payment_method: effectivePayMethod === "other" ? "offline" : "card",
         cancellation_policy: policy,
       });
-      toast.success(payMethod === "other"
+      toast.success(effectivePayMethod === "other"
         ? "We've received your booking request — message us on WhatsApp to confirm it."
         : "Booking saved — complete your card payment to confirm.");
       idempotencyKey.current = crypto.randomUUID();
@@ -641,7 +643,7 @@ function BookPage() {
       const amountPence = Math.round(
         (Number.isFinite(serverPrice) && serverPrice > 0 ? serverPrice : grandTotal) * 100,
       );
-      if (payMethod === "other" && token) {
+      if (effectivePayMethod === "other" && token) {
         navigate({ to: "/booking/$token", params: { token } });
       } else if (token && ref) {
         setPayFor({ ref, token, amountPence });
@@ -1493,7 +1495,9 @@ function BookingTrustBand() {
             "Licensed and insured UK operator",
             "Team confirms availability quickly",
             "All-inclusive fixed pricing",
-            "Pay by card, or arrange cash or bank transfer with our team",
+            onlineCardPaymentsEnabled()
+              ? "Pay by card, or arrange cash or bank transfer with our team"
+              : "Pay by cash, bank transfer or another method agreed with our team",
           ].map((t) => (
             <li key={t} className="flex items-start gap-2.5 text-sm leading-snug">
               <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[var(--gold-ink)]" />
@@ -2368,8 +2372,10 @@ function PaymentStep({ grandTotal, onBack, onSubmit, submitting, captchaWidget, 
   captchaWidget?: React.ReactNode; captchaReady?: boolean;
   payMethod: "card" | "other"; onPayMethodChange: (m: "card" | "other") => void;
 }) {
+  const cardAvailable = onlineCardPaymentsEnabled();
+  const activeMethod: "card" | "other" = cardAvailable ? payMethod : "other";
   const option = (value: "card" | "other", icon: React.ReactNode, title: string, body: React.ReactNode) => {
-    const selected = payMethod === value;
+    const selected = activeMethod === value;
     return (
       <label
         className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${selected ? "border-[var(--gold)] bg-[var(--gold)]/5" : "border-border hover:border-[var(--gold)]/50"}`}
@@ -2397,9 +2403,13 @@ function PaymentStep({ grandTotal, onBack, onSubmit, submitting, captchaWidget, 
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--gold-ink)]">Step 03 — Payment</p>
-          <h2 className="mt-1 font-display text-2xl md:text-3xl font-bold">How would you like to pay?</h2>
+          <h2 className="mt-1 font-display text-2xl md:text-3xl font-bold">
+            {cardAvailable ? "How would you like to pay?" : "Cash, bank transfer or WhatsApp"}
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Pay online by card, or book now and arrange cash, bank transfer or another method with our team.
+            {cardAvailable
+              ? "Pay online by card, or book now and arrange cash, bank transfer or another method with our team."
+              : "Book now with nothing charged online, then arrange cash, bank transfer or another method with our team."}
           </p>
         </div>
         <div className="text-right">
@@ -2408,19 +2418,33 @@ function PaymentStep({ grandTotal, onBack, onSubmit, submitting, captchaWidget, 
         </div>
       </div>
 
-      <fieldset className="space-y-3">
-        <legend className="sr-only">Payment method</legend>
-        {option("card", <CreditCard className="size-5" />, "Pay now by card", <>
-          Visa, Mastercard and American Express on a secure Stripe page — we never see or store your
-          card details. Your booking is confirmed once the payment succeeds.
-        </>)}
-        {option("other", <MessageCircle className="size-5" />, "Pay another way (cash, bank transfer or other)", <>
-          Message us on WhatsApp with your booking reference and we'll confirm your booking and arrange payment.
-        </>)}
-      </fieldset>
+      {cardAvailable ? (
+        <fieldset className="space-y-3">
+          <legend className="sr-only">Payment method</legend>
+          {option("card", <CreditCard className="size-5" />, "Pay now by card", <>
+            Visa, Mastercard and American Express on a secure Stripe page — we never see or store your
+            card details. Your booking is confirmed once the payment succeeds.
+          </>)}
+          {option("other", <MessageCircle className="size-5" />, "Pay another way (cash, bank transfer or other)", <>
+            Message us on WhatsApp with your booking reference and we'll confirm your booking and arrange payment.
+          </>)}
+        </fieldset>
+      ) : (
+        <div className="flex items-start gap-4 rounded-2xl border-2 border-[var(--gold)] bg-[var(--gold)]/5 p-5">
+          <span aria-hidden="true" className="size-10 rounded-xl grid place-items-center shrink-0 bg-[var(--gold)] text-[var(--gold-foreground)]">
+            <MessageCircle className="size-5" />
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="font-display font-bold">Cash, bank transfer or WhatsApp</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Submit your booking request to get your reference, then message us on WhatsApp and we'll confirm your booking and arrange payment.
+            </p>
+          </div>
+        </div>
+      )}
 
       <p className="text-xs text-muted-foreground">
-        {payMethod === "card"
+        {activeMethod === "card"
           ? "Continuing saves your journey and opens the secure card form. Nothing is charged until you confirm the payment."
           : "Continuing saves your booking request and shows your booking reference with a WhatsApp button. Nothing is charged online."}
       </p>
@@ -2433,7 +2457,7 @@ function PaymentStep({ grandTotal, onBack, onSubmit, submitting, captchaWidget, 
         </Button>
         <Button type="button" onClick={onSubmit} disabled={submitting || captchaReady === false}
           variant="gold" className="ml-auto tracking-wider px-8 gap-2">
-          {submitting ? "Preparing…" : payMethod === "card"
+          {submitting ? "Preparing…" : activeMethod === "card"
             ? <>Continue to card payment <ArrowRight className="size-4" /></>
             : <>Send booking request <ArrowRight className="size-4" /></>}
         </Button>

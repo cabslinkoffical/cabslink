@@ -1,5 +1,6 @@
 // Client-safe metadata about booking statuses.
 // The server enforces valid transitions via the `set_booking_status` DB function.
+import { ONLINE_CARD_PAYMENTS_ENABLED } from "@/lib/payment-mode";
 
 export const BOOKING_STATUSES = [
   "new",
@@ -169,5 +170,7 @@ export function paymentNextStepMessage(mode: PaymentMode, status: BookingStatus)
       ? "Your booking is confirmed and your card payment has been received. Your driver will be in touch shortly."
       : "Your booking is confirmed. Our team will be in touch about your driver and payment if anything is still due.";
   }
-  return "We've received your booking request. To confirm it straight away, message us on WhatsApp with your booking reference, or pay by card from your booking page.";
+  return ONLINE_CARD_PAYMENTS_ENABLED
+    ? "We've received your booking request. To confirm it straight away, message us on WhatsApp with your booking reference, or pay by card from your booking page."
+    : "We've received your booking request. To confirm it straight away, message us on WhatsApp with your booking reference to arrange cash or bank transfer.";
 }

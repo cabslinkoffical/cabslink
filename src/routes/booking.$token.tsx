@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { confirmBookingPayment } from "@/lib/payments.functions";
 import { BookingCardPayment } from "@/components/site/BookingCardPayment";
+import { onlineCardPaymentsEnabled } from "@/lib/payment-mode";
 
 export const Route = createFileRoute("/booking/$token")({
   validateSearch: (search: Record<string, unknown>): { session_id?: string } =>
@@ -147,6 +148,7 @@ function ConfirmationPage() {
   const paymentMode: PaymentMode = isPaid ? "online" : "manual";
   const amountPence = b.amountDuePence ?? 0;
   const needsPayment = !isPaid && amountPence >= 100 && (isAwaitingConfirmation(b.status) || isBookingConfirmed(b.status));
+  const cardAvailable = onlineCardPaymentsEnabled();
   const confirmed = isBookingConfirmed(b.status);
   const awaiting = isAwaitingConfirmation(b.status);
   const nextStep = paymentNextStepMessage(isPaid ? "online" : paymentMode, b.status as BookingStatus);
@@ -322,7 +324,7 @@ function ConfirmationPage() {
             </div>
           )}
 
-          {needsPayment && (
+          {needsPayment && cardAvailable && (
             <div className="mt-6 rounded-2xl border border-[var(--gold)]/45 bg-card p-5 md:p-7 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -356,6 +358,28 @@ function ConfirmationPage() {
                   Pay now by card
                 </Button>
               )}
+            </div>
+          )}
+
+          {needsPayment && !cardAvailable && !awaiting && (
+            <div className="mt-6 rounded-2xl border border-[var(--gold)]/45 bg-card p-5 md:p-7 shadow-sm print:hidden">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--gold-ink)]">Balance due</p>
+                  <h2 className="mt-1 font-display text-xl md:text-2xl font-bold">Arrange payment by cash or bank transfer</h2>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">Amount due</p>
+                  <p className="font-display text-3xl font-bold tabular-nums text-[var(--gold-ink)]">
+                    £{(amountPence / 100).toFixed(2)}
+                  </p>
+                </div>
+              </div>
+              <PayAnotherWay
+                bookingRef={b.bookingRef}
+                className="mt-3"
+                lead="Message us on WhatsApp with your booking reference and we'll arrange payment of the remaining balance by cash or bank transfer."
+              />
             </div>
           )}
 

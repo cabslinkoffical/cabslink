@@ -26,6 +26,8 @@ import {
 } from "@/lib/manage-booking.functions";
 import { confirmBookingPayment } from "@/lib/payments.functions";
 import { TrackedBookingPayment } from "@/components/site/TrackedBookingPayment";
+import { PayAnotherWay } from "@/components/site/PayAnotherWay";
+import { onlineCardPaymentsEnabled } from "@/lib/payment-mode";
 
 
 export const Route = createFileRoute("/manage-booking")({
@@ -53,6 +55,7 @@ type Mode = "track" | "cancel" | "pay" | "amend";
 
 function ManageBookingPage() {
   const search = Route.useSearch();
+  const cardAvailable = onlineCardPaymentsEnabled();
   const [mode, setMode] = useState<Mode>("track");
   const confirmFn = useServerFn(confirmBookingPayment);
   const [payConfirm, setPayConfirm] = useState<
@@ -326,10 +329,17 @@ function ManageBookingPage() {
                         <ArrowLeft className="size-4" /> Back to booking details
                       </Button>
                     </div>
-                    <TrackedBookingPayment
-                      bookingRef={booking.bookingRef}
-                      returnUrl={`${typeof window !== "undefined" ? window.location.origin : "https://cabslink.com"}/manage-booking?ref=${encodeURIComponent(booking.bookingRef)}&session_id={CHECKOUT_SESSION_ID}`}
-                    />
+                    {cardAvailable ? (
+                      <TrackedBookingPayment
+                        bookingRef={booking.bookingRef}
+                        returnUrl={`${typeof window !== "undefined" ? window.location.origin : "https://cabslink.com"}/manage-booking?ref=${encodeURIComponent(booking.bookingRef)}&session_id={CHECKOUT_SESSION_ID}`}
+                      />
+                    ) : (
+                      <PayAnotherWay
+                        bookingRef={booking.bookingRef}
+                        lead="Message us on WhatsApp with your booking reference to arrange payment by cash or bank transfer."
+                      />
+                    )}
                   </div>
                 )}
                 {mode === "track" && booking.cancellation.requested && !isClosed(booking) && (
@@ -348,21 +358,32 @@ function ManageBookingPage() {
                   </div>
                 )}
                 {mode === "track" && !booking.cancellation.requested && needsPayment(booking) && (
-
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/50 bg-[color-mix(in_oklab,var(--gold)_10%,transparent)] p-5 shadow-raised">
                     <div>
                       <p className="text-sm font-bold">Payment outstanding</p>
-                      <p className="text-sm text-muted-foreground">
-                        {booking.paymentStatus === "partial"
-                          ? "Part of this fare is still unpaid. Settle the balance to secure your vehicle."
-                          : booking.paymentStatus === "failed"
-                          ? "Your last card payment did not go through. Please try again to secure your vehicle."
-                          : "This booking is not paid yet. Pay now by card to confirm your journey."}
-                      </p>
+                      {cardAvailable ? (
+                        <p className="text-sm text-muted-foreground">
+                          {booking.paymentStatus === "partial"
+                            ? "Part of this fare is still unpaid. Settle the balance to secure your vehicle."
+                            : booking.paymentStatus === "failed"
+                            ? "Your last card payment did not go through. Please try again to secure your vehicle."
+                            : "This booking is not paid yet. Pay now by card to confirm your journey."}
+                        </p>
+                      ) : (
+                        <PayAnotherWay
+                          bookingRef={booking.bookingRef}
+                          className="mt-1"
+                          lead={booking.paymentStatus === "partial"
+                            ? "Part of this fare is still unpaid. Message us on WhatsApp to arrange payment by cash or bank transfer."
+                            : "This booking is not paid yet. Message us on WhatsApp with your reference to confirm your journey and arrange cash or bank transfer."}
+                        />
+                      )}
                     </div>
-                    <Button onClick={() => switchMode("pay")} className="gap-2 bg-[var(--gold)] text-[var(--navy)] hover:bg-[var(--gold)]/90">
-                      <CreditCard className="size-4" /> Pay now
-                    </Button>
+                    {cardAvailable && (
+                      <Button onClick={() => switchMode("pay")} className="gap-2 bg-[var(--gold)] text-[var(--navy)] hover:bg-[var(--gold)]/90">
+                        <CreditCard className="size-4" /> Pay now
+                      </Button>
+                    )}
                   </div>
                 )}
 
@@ -990,12 +1011,20 @@ function AmendPanel({
             card and confirms by email.
           </p>
         ) : applied.amountDue > 0 ? (
-          <p className="mt-1 text-sm text-muted-foreground">
-            There's £{applied.amountDue.toFixed(2)} left to pay to secure your vehicle.
-          </p>
+          onlineCardPaymentsEnabled() ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              There's £{applied.amountDue.toFixed(2)} left to pay to secure your vehicle.
+            </p>
+          ) : (
+            <PayAnotherWay
+              bookingRef={applied.bookingRef}
+              className="mt-2"
+              lead={`There's £${applied.amountDue.toFixed(2)} left to pay. Message us on WhatsApp to arrange payment by cash or bank transfer.`}
+            />
+          )
         ) : null}
         <div className="mt-4 flex flex-wrap gap-3">
-          {applied.amountDue > 0 && (
+          {applied.amountDue > 0 && onlineCardPaymentsEnabled() && (
             <Button onClick={() => void onPayNow()} className="gap-2 bg-[var(--gold)] text-[var(--navy)] hover:bg-[var(--gold)]/90">
               <CreditCard className="size-4" /> Pay £{applied.amountDue.toFixed(2)} now
             </Button>
@@ -1088,7 +1117,9 @@ function AmendPanel({
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {quote.outcome === "topup"
-                ? `You'll have £${quote.amountDue.toFixed(2)} to pay by card after confirming.`
+                ? onlineCardPaymentsEnabled()
+                  ? `You'll have £${quote.amountDue.toFixed(2)} to pay by card after confirming.`
+                  : `You'll have £${quote.amountDue.toFixed(2)} to arrange by cash or bank transfer after confirming.`
                 : quote.outcome === "refund"
                 ? `A refund of £${quote.refundDue.toFixed(2)} will be arranged back to your card.`
                 : quote.outcome === "pay_full"

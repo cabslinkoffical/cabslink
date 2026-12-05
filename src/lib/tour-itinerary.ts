@@ -4,6 +4,8 @@
  * the tour's own order when optional stops are taken off and put back.
  */
 
+import { ONLINE_CARD_PAYMENTS_ENABLED } from "@/lib/payment-mode";
+
 export type WizardStepId = "tour" | "when" | "stops" | "vehicle" | "details";
 
 /** How many suggested places show before the "More places" toggle. */
@@ -24,7 +26,7 @@ export const STEP_LABELS: Record<WizardStepId, string> = {
   when: "Date & pickup",
   stops: "Stops",
   vehicle: "Vehicle & price",
-  details: "Details & pay",
+  details: ONLINE_CARD_PAYMENTS_ENABLED ? "Details & pay" : "Your details",
 };
 
 export type FleetClass = { id: string; max_passengers: number | null; max_luggage: number | null };

@@ -1,4 +1,5 @@
 import { loadStripe, Stripe } from "@stripe/stripe-js";
+import { ONLINE_CARD_PAYMENTS_ENABLED } from "@/lib/payment-mode";
 
 type StripeEnv = 'sandbox' | 'live';
 
@@ -28,5 +29,5 @@ export function getStripeEnvironment(): StripeEnv {
 }
 
 export function paymentsConfigured(): boolean {
-  return !!clientToken && (clientToken.startsWith('pk_test_') || clientToken.startsWith('pk_live_'));
+  return ONLINE_CARD_PAYMENTS_ENABLED && !!clientToken && (clientToken.startsWith('pk_test_') || clientToken.startsWith('pk_live_'));
 }

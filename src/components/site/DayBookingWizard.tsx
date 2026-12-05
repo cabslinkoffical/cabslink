@@ -43,6 +43,7 @@ import { useMarketingOptIn } from "@/components/site/MarketingOptIn";
 import { useCaptcha } from "@/components/site/Captcha";
 import { BookingCardPayment } from "@/components/site/BookingCardPayment";
 import { PayAnotherWay } from "@/components/site/PayAnotherWay";
+import { onlineCardPaymentsEnabled } from "@/lib/payment-mode";
 import { useBookingStepScroll } from "@/components/site/useBookingStepScroll";
 import { TourLoopMap } from "@/components/site/TourLoopMap";
 import { toast } from "sonner";
@@ -544,6 +545,7 @@ export function DayBookingWizard({ kind = "tour", search }: { kind?: DayWizardKi
 
   const finishLabel = sameEnd ? start?.label || "Back to your pickup" : end?.label || "Your drop-off";
   const done = !!(created || requested);
+  const cardAvailable = onlineCardPaymentsEnabled();
   const hourChoices = template ? tourHourChoices(template, tiers.map((t) => t.hours)) : tiers.map((t) => t.hours);
   const overviewPoints = stops.flatMap((s) => {
     const p = template?.stops.find((t) => t.place_id === s.placeId);
@@ -1077,21 +1079,40 @@ export function DayBookingWizard({ kind = "tour", search }: { kind?: DayWizardKi
                       <p className="font-mono text-lg font-bold tracking-wider">{created.bookingRef}</p>
                       <p className="mt-1 text-sm">Total to pay: <strong>£{created.total.toFixed(2)}</strong></p>
                     </div>
-                    <BookingCardPayment
-                      serverPriced
-                      amountPence={Math.round(created.total * 100)}
-                      bookingRef={created.bookingRef}
-                      email={email}
-                      returnUrl={`${typeof window !== "undefined" ? window.location.origin : ""}/booking/${created.bookingRef}`}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Pay by card and your tour is confirmed as soon as the payment succeeds. You can track or change it later on{" "}
-                      <Link to="/manage-booking" className="font-semibold underline">manage booking</Link>.
-                    </p>
-                    <div className="rounded-2xl border border-border bg-[var(--surface)] p-5">
-                      <p className="font-display font-bold">Pay another way (cash, bank transfer or other)</p>
-                      <PayAnotherWay bookingRef={created.bookingRef} className="mt-1" />
-                    </div>
+                    {cardAvailable ? (
+                      <>
+                        <BookingCardPayment
+                          serverPriced
+                          amountPence={Math.round(created.total * 100)}
+                          bookingRef={created.bookingRef}
+                          email={email}
+                          returnUrl={`${typeof window !== "undefined" ? window.location.origin : ""}/booking/${created.bookingRef}`}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Pay by card and your tour is confirmed as soon as the payment succeeds. You can track or change it later on{" "}
+                          <Link to="/manage-booking" className="font-semibold underline">manage booking</Link>.
+                        </p>
+                        <div className="rounded-2xl border border-border bg-[var(--surface)] p-5">
+                          <p className="font-display font-bold">Pay another way (cash, bank transfer or other)</p>
+                          <PayAnotherWay bookingRef={created.bookingRef} className="mt-1" />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="rounded-2xl border-2 border-[var(--gold)] bg-card p-5">
+                          <p className="font-display text-lg font-bold">Confirm your booking on WhatsApp</p>
+                          <PayAnotherWay
+                            bookingRef={created.bookingRef}
+                            className="mt-1"
+                            lead="Message us on WhatsApp with your booking reference and we'll confirm your booking and arrange payment by cash or bank transfer."
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          You can track or change your booking later on{" "}
+                          <Link to="/manage-booking" className="font-semibold underline">manage booking</Link>.
+                        </p>
+                      </>
+                    )}
                   </>
                 ) : (
                   <form
@@ -1144,7 +1165,9 @@ export function DayBookingWizard({ kind = "tour", search }: { kind?: DayWizardKi
                         <ShieldCheck className="size-4 text-[var(--gold-ink)]" />
                         {requestMode
                           ? "No payment now. Our tour team will reply with a price for your day."
-                          : quote ? `£${quote.quote.total.toFixed(2)} total — pay by card next, or arrange another way with our team.` : "Secure card payments, or arrange another way with our team."}
+                          : cardAvailable
+                            ? quote ? `£${quote.quote.total.toFixed(2)} total — pay by card next, or arrange another way with our team.` : "Secure card payments, or arrange another way with our team."
+                            : quote ? `£${quote.quote.total.toFixed(2)} total — nothing charged online. Arrange cash or bank transfer with our team after booking.` : "Nothing charged online — arrange cash or bank transfer with our team."}
                       </p>
                       <Button
                         type="submit"
@@ -1154,7 +1177,7 @@ export function DayBookingWizard({ kind = "tour", search }: { kind?: DayWizardKi
                       >
                         {bookMutation.isPending || requestMutation.isPending ? (
                           <><Loader2 className="size-4 animate-spin" /> {requestMode ? "Sending…" : "Saving…"}</>
-                        ) : requestMode ? "Send my quote request" : "Continue to payment"}
+                        ) : requestMode ? "Send my quote request" : cardAvailable ? "Continue to payment" : "Send booking request"}
                       </Button>
                     </div>
                   </form>
@@ -1215,7 +1238,7 @@ export function DayBookingWizard({ kind = "tour", search }: { kind?: DayWizardKi
             <p className="truncate font-display text-lg font-bold text-foreground" aria-live="polite">{liveQuote && !liveQuote.blockedReason && liveQuote.total > 0 ? `£${liveQuote.total.toFixed(2)}` : startingPrice != null ? `From £${startingPrice.toFixed(2)}` : "Get a quote"}</p>
           </div>
           {stepId === "details" ? <Button type="submit" form="day-booking-details" variant="gold" className="shrink-0 rounded-full" disabled={bookMutation.isPending || requestMutation.isPending || !captcha.ready}>
-            {bookMutation.isPending || requestMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : requestMode ? "Send request" : "Payment"}<ArrowRight className="size-4" />
+            {bookMutation.isPending || requestMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : requestMode || !cardAvailable ? "Send request" : "Payment"}<ArrowRight className="size-4" />
           </Button> : <Button variant="gold" className="shrink-0 rounded-full" disabled={!canNext} onClick={continueBooking}>Continue <ArrowRight className="size-4" /></Button>}
         </div>
       </nav>}
